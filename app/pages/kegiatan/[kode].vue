@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ApiResponse, Kegiatan, Sertifikat } from "#shared/types";
+import type { ApiResponse, KegiatanDetail, Sertifikat } from "#shared/types";
 
 type Tab = "info" | "sertifikat" | "presensi" | "siaran" | "files";
 
@@ -18,7 +18,7 @@ Diambil di browser agar halaman langsung tampil dengan skeleton.
 */
 
 const { data: response, status: statusFetch } = useFetch<
-  ApiResponse<Kegiatan>
+  ApiResponse<KegiatanDetail>
 >("/api/kegiatan-detail", {
   query: { kode },
   server: false,
@@ -111,6 +111,41 @@ const menu: { id: Tab; icon: string; label: string }[] = [
   { id: "files", icon: "📁", label: "Files" },
 ];
 
+/** Link yang tersedia untuk kegiatan ini. */
+const link = computed(() => ({
+  zoom: !!safeUrl(kegiatan.value?.zoom),
+  youtube: !!safeUrl(kegiatan.value?.youtube),
+  vb: !!safeUrl(kegiatan.value?.virtualBackground),
+  files: !!safeUrl(kegiatan.value?.files),
+}));
+
+/**
+ * Menu menyesuaikan data kegiatan:
+ * - Presensi tampil selama kolom "Presensi" ada di spreadsheet
+ *   (link kosong berarti presensi belum dibuka / sudah ditutup).
+ * - Akses Streaming dan Files hanya tampil jika ada link yang terisi.
+ * Selama data dimuat, semua menu tampil dengan skeleton.
+ */
+const menuTampil = computed(() => {
+  const k = kegiatan.value;
+  if (!k) return menu;
+
+  const tersedia: Record<Tab, boolean> = {
+    info: true,
+    sertifikat: true,
+    presensi: k.presensi !== undefined,
+    siaran: link.value.zoom || link.value.youtube,
+    files: link.value.vb || link.value.files,
+  };
+
+  return menu.filter((m) => tersedia[m.id]);
+});
+
+// Jika tab yang sedang dibuka tidak tersedia, kembali ke Informasi.
+watch(menuTampil, (daftar) => {
+  if (!daftar.some((m) => m.id === tabAktif.value)) tabAktif.value = "info";
+});
+
 /*
 =====================================================
 PENCARIAN SERTIFIKAT
@@ -190,7 +225,7 @@ function warnaKegiatan(namaKegiatan: string) {
 
       <div class="nav">
         <button
-          v-for="m in menu"
+          v-for="m in menuTampil"
           :id="`btn-${m.id}`"
           :key="m.id"
           class="nav-button"
@@ -326,12 +361,17 @@ function warnaKegiatan(namaKegiatan: string) {
               </strong>
             </p>
 
-            <p class="description">
+            <p v-if="kegiatan && !kegiatan.sertifikatTersedia" class="description">
+              Sertifikat untuk kegiatan ini belum tersedia. Silakan cek kembali
+              secara berkala.
+            </p>
+
+            <p v-else class="description">
               Masukkan nama peserta untuk mencari sertifikat kegiatan. Pastikan
               nama sesuai dengan data pendaftaran.
             </p>
 
-            <div class="search-row">
+            <div v-if="!kegiatan || kegiatan.sertifikatTersedia" class="search-row">
               <input
                 id="keyword"
                 v-model="keyword"
@@ -492,8 +532,11 @@ function warnaKegiatan(namaKegiatan: string) {
              TAB FILES
         ========================================== -->
         <section id="tab-files" class="tab-content" :class="{ active: tabAktif === 'files' }">
-          <div class="files-grid">
-            <div class="file-card">
+          <div
+            class="files-grid"
+            :class="{ single: !!kegiatan && link.vb !== link.files }"
+          >
+            <div v-if="!kegiatan || link.vb" class="file-card">
               <h2>🖼️ Virtual Background</h2>
 
               <div v-if="!vb.termuat" class="skeleton-block skeleton-vb"></div>
@@ -524,7 +567,7 @@ function warnaKegiatan(namaKegiatan: string) {
               </a>
             </div>
 
-            <div class="file-card">
+            <div v-if="!kegiatan || link.files" class="file-card file-pendukung">
               <div class="file-icon">📁</div>
 
               <h2>File Pendukung</h2>
@@ -572,8 +615,9 @@ function warnaKegiatan(namaKegiatan: string) {
               <div class="skeleton-block skeleton-siaran"></div>
             </div>
 
-            <div v-else class="siaran-grid">
+            <div v-else class="siaran-grid" :class="{ single: link.zoom !== link.youtube }">
               <a
+                v-if="link.zoom"
                 id="link-zoom"
                 v-bind="linkAttrs(kegiatan.zoom)"
                 target="_blank"
@@ -591,6 +635,7 @@ function warnaKegiatan(namaKegiatan: string) {
               </a>
 
               <a
+                v-if="link.youtube"
                 id="link-youtube"
                 v-bind="linkAttrs(kegiatan.youtube)"
                 target="_blank"

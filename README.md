@@ -38,8 +38,36 @@ test/                      Skrip load test k6
 
 ## Struktur Spreadsheet
 
-- Sheet **`Kegiatan`**, kolom A–M: status, kode, nama, flyer, tanggal (DD/MM/YYYY), waktu mulai, waktu selesai, deskripsi, zoom, youtube, virtual background, presensi, files. Hanya baris berstatus `Aktif` yang tampil di beranda.
-- **Satu sheet per kegiatan** dengan nama sheet = kode kegiatan, kolom A–D: nama, instansi, kegiatan, link sertifikat.
+Kolom dibaca **berdasarkan judul di baris pertama**, bukan posisinya. Kolom boleh digeser, disisipkan, atau ditambah. Judul tidak peka huruf besar/kecil.
+
+**Sheet `Kegiatan`** (hanya baris berstatus `Aktif` yang tampil di beranda):
+
+| Judul kolom | Wajib | Keterangan |
+|---|---|---|
+| Status | ya | `Aktif` tampil di beranda |
+| Kode | ya | Sama dengan nama sheet peserta, mis. `VPL001` |
+| Nama Kegiatan | ya | |
+| Flyer | | Link Google Drive gambar |
+| Tanggal | | Sel bertipe tanggal |
+| Waktu Mulai / Waktu Selesai | | Sel bertipe jam (WIB) |
+| Deskripsi | | |
+| Zoom / Youtube | | Menu *Akses Streaming* tampil jika salah satu terisi |
+| VB | | Virtual background; menu *Files* tampil jika VB atau Files terisi |
+| Presensi | | Menu *Presensi* tampil selama kolom ini ada; kosong = presensi ditutup |
+| Files | | Link folder file pendukung |
+
+Tanggal dan jam dibaca sebagai nilai tanggal asli, bukan teks tampilannya, jadi format tampilan sel tidak berpengaruh.
+
+**Sheet peserta**: satu sheet per kegiatan, **nama sheet = kode kegiatan**. Sheet lain (mis. `Master`) diabaikan.
+
+| Judul kolom | Wajib |
+|---|---|
+| Nama Lengkap | ya |
+| Sertifikat | ya (link sertifikat; kosong = "Masih Diproses") |
+| Instansi | |
+| Kegiatan | |
+
+Jika kolom wajib tidak ditemukan, pesan errornya muncul di log Vercel (*Logs*), misalnya `Kolom wajib tidak ditemukan di sheet "Kegiatan": "Kode"`.
 
 ## Environment Variables
 

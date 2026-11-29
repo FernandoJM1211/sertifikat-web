@@ -1801,3 +1801,21 @@ button:hover {
     animation: none;
   }
 }
+
+/* =====================================================
+   KARTU TUNGGAL
+   Saat hanya satu link tersedia (mis. hanya YouTube, atau hanya
+   File Pendukung), kartu ditampilkan sendiri di tengah.
+===================================================== */
+
+.files-grid .file-card.file-pendukung {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.files-grid.single,
+.siaran-grid.single {
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
+}

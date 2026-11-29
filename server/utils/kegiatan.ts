@@ -1,55 +1,59 @@
 import type { Kegiatan, KegiatanRingkas } from "#shared/types";
 
+export const SHEET_KEGIATAN = "Kegiatan";
+
+/** Judul kolom yang dikenali di sheet "Kegiatan" (huruf besar/kecil diabaikan). */
+const KOLOM_KEGIATAN = {
+  status: { judul: ["Status"], wajib: true },
+  kode: { judul: ["Kode", "Kode Kegiatan"], wajib: true },
+  nama: { judul: ["Nama Kegiatan", "Nama"], wajib: true },
+  flyer: { judul: ["Flyer", "Poster"] },
+  tanggal: { judul: ["Tanggal"] },
+  waktu: { judul: ["Waktu Mulai", "Jam Mulai", "Waktu"] },
+  waktuSelesai: { judul: ["Waktu Selesai", "Jam Selesai"] },
+  deskripsi: { judul: ["Deskripsi"] },
+  zoom: { judul: ["Zoom", "Link Zoom"] },
+  youtube: { judul: ["Youtube", "Link Youtube"] },
+  virtualBackground: { judul: ["VB", "Virtual Background"] },
+  presensi: { judul: ["Presensi", "Link Presensi", "Daftar Hadir"] },
+  files: { judul: ["Files", "File", "File Pendukung"] },
+} satisfies Record<keyof Kegiatan, KolomSpec>;
+
 /** Mengambil seluruh baris sheet "Kegiatan" (dengan cache). */
-async function loadKegiatan(): Promise<Kegiatan[]> {
-  if (cache.kegiatan && Date.now() - cache.kegiatanTime < CACHE_DURATION) {
-    return cache.kegiatan;
-  }
-
-  if (cache.kegiatanLoading) {
-    return cache.kegiatanLoading;
-  }
-
-  cache.kegiatanLoading = (async () => {
+function loadKegiatan(): Promise<Kegiatan[]> {
+  return denganCache(cache.kegiatan, async () => {
     const sheets = await getSheetsService();
 
+    // Nilai mentah: tanggal/jam berupa angka serial, bukan teks tampilan sel.
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: getSpreadsheetId(),
-      range: "Kegiatan!A:Z",
+      range: `${SHEET_KEGIATAN}!A:Z`,
+      valueRenderOption: "UNFORMATTED_VALUE",
+      dateTimeRenderOption: "SERIAL_NUMBER",
     });
 
-    const rows = (response.data.values || []) as string[][];
+    const rows = (response.data.values || []) as unknown[][];
 
-    const data: Kegiatan[] = rows
-      .slice(1)
-      .map((row) => ({
-        status: row[0] || "",
-        kode: row[1] || "",
-        nama: row[2] || "",
-        flyer: row[3] || "",
-        tanggal: row[4] || "",
-        waktu: row[5] || "",
-        waktuSelesai: row[6] || "",
-        deskripsi: row[7] || "",
-        zoom: row[8] || "",
-        youtube: row[9] || "",
-        virtualBackground: row[10] || "",
-        presensi: row[11] || "",
-        files: row[12] || "",
-      }))
+    return bacaTabel(rows, KOLOM_KEGIATAN, SHEET_KEGIATAN)
+      .map(
+        (row): Kegiatan => ({
+          status: teks(row.status),
+          kode: teks(row.kode),
+          nama: teks(row.nama),
+          flyer: teks(row.flyer),
+          tanggal: tanggalDariSel(row.tanggal),
+          waktu: waktuDariSel(row.waktu),
+          waktuSelesai: waktuDariSel(row.waktuSelesai),
+          deskripsi: teks(row.deskripsi),
+          zoom: teksOpsional(row.zoom),
+          youtube: teksOpsional(row.youtube),
+          virtualBackground: teksOpsional(row.virtualBackground),
+          presensi: teksOpsional(row.presensi),
+          files: teksOpsional(row.files),
+        }),
+      )
       .filter((item) => item.kode);
-
-    cache.kegiatan = data;
-    cache.kegiatanTime = Date.now();
-
-    return data;
-  })();
-
-  try {
-    return await cache.kegiatanLoading;
-  } finally {
-    cache.kegiatanLoading = null;
-  }
+  });
 }
 
 /** Kegiatan berstatus "aktif" untuk beranda, urutan terbaru lebih dulu. */
@@ -57,7 +61,7 @@ export async function getDaftarKegiatan(): Promise<KegiatanRingkas[]> {
   const data = await loadKegiatan();
 
   return data
-    .filter((item) => String(item.status).trim().toLowerCase() === "aktif")
+    .filter((item) => item.status.toLowerCase() === "aktif")
     .reverse()
     .map((item) => ({
       kode: item.kode,
@@ -75,7 +79,5 @@ export async function getDetailKegiatan(kode: string) {
   const data = await loadKegiatan();
   const keyword = String(kode).trim().toUpperCase();
 
-  return data.find(
-    (item) => String(item.kode).trim().toUpperCase() === keyword,
-  );
+  return data.find((item) => item.kode.toUpperCase() === keyword);
 }

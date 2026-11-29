@@ -1,87 +1,87 @@
 import type { Sertifikat } from "#shared/types";
 
-/**
- * Mengambil data peserta dari seluruh sheet selain "Kegiatan" (dengan cache).
- * Setiap sheet mewakili satu kegiatan, nama sheet = kode kegiatan.
- */
-export async function loadCertificates(
-  forceRefresh = false,
-): Promise<Sertifikat[]> {
-  if (
-    !forceRefresh &&
-    cache.sertifikat &&
-    Date.now() - cache.sertifikatTime < CACHE_DURATION
-  ) {
-    return cache.sertifikat;
-  }
+/** Judul kolom yang dikenali di sheet peserta (huruf besar/kecil diabaikan). */
+const KOLOM_PESERTA = {
+  nama: { judul: ["Nama Lengkap", "Nama", "Nama Peserta"], wajib: true },
+  instansi: { judul: ["Instansi", "Asal Instansi", "Unit Kerja"] },
+  kegiatan: { judul: ["Kegiatan", "Nama Kegiatan"] },
+  sertifikat: { judul: ["Sertifikat", "Link Sertifikat"], wajib: true },
+} satisfies Record<keyof Omit<Sertifikat, "sheet">, KolomSpec>;
 
-  if (!forceRefresh && cache.sertifikatLoading) {
-    return cache.sertifikatLoading;
-  }
-
-  cache.sertifikatLoading = (async () => {
+/** Daftar nama sheet di spreadsheet (dengan cache). */
+function loadNamaSheet(): Promise<string[]> {
+  return denganCache(cache.sheets, async () => {
     const sheets = await getSheetsService();
-    const spreadsheetId = getSpreadsheetId();
 
-    const spreadsheet = await sheets.spreadsheets.get({ spreadsheetId });
-
-    const sheetList = (spreadsheet.data.sheets || [])
-      .map((sheet) => sheet.properties?.title || "")
-      .filter((title) => title && title !== "Kegiatan");
-
-    const responses = await Promise.all(
-      sheetList.map((title) =>
-        sheets.spreadsheets.values.get({
-          spreadsheetId,
-          range: `${title}!A:Z`,
-        }),
-      ),
-    );
-
-    const allCertificates: Sertifikat[] = [];
-
-    responses.forEach((response, index) => {
-      const title = sheetList[index]!;
-      const rows = (response.data.values || []) as string[][];
-
-      if (rows.length < 2) return;
-
-      rows.slice(1).forEach((row) => {
-        allCertificates.push({
-          nama: row[0] || "",
-          instansi: row[1] || "",
-          kegiatan: row[2] || "",
-          sertifikat: row[3] || "",
-          sheet: title,
-        });
-      });
+    const spreadsheet = await sheets.spreadsheets.get({
+      spreadsheetId: getSpreadsheetId(),
+      fields: "sheets(properties(title))",
     });
 
-    console.log(
-      `Cache sertifikat dibuat (${allCertificates.length} sertifikat)`,
-    );
+    return (spreadsheet.data.sheets || [])
+      .map((sheet) => sheet.properties?.title || "")
+      .filter(Boolean);
+  });
+}
 
-    cache.sertifikat = allCertificates;
-    cache.sertifikatTime = Date.now();
-    cache.sertifikatCount = allCertificates.length;
+/**
+ * Nama sheet peserta untuk sebuah kode kegiatan.
+ * Hanya sheet yang namanya sama dengan kode kegiatan yang dipakai, sehingga
+ * sheet lain (mis. "Master", rekap, template) tidak pernah dibaca.
+ */
+export async function cariSheetPeserta(kode: string) {
+  const target = kode.trim();
+  if (!target) return undefined;
 
-    return allCertificates;
-  })();
+  const daftar = (await loadNamaSheet()).filter((t) => t !== SHEET_KEGIATAN);
 
-  try {
-    return await cache.sertifikatLoading;
-  } finally {
-    cache.sertifikatLoading = null;
+  return (
+    daftar.find((t) => t === target) ||
+    daftar.find((t) => t.toUpperCase() === target.toUpperCase())
+  );
+}
+
+/** Data peserta dari satu sheet kegiatan (dengan cache per sheet). */
+function loadPeserta(namaSheet: string): Promise<Sertifikat[]> {
+  let entry = cache.sertifikat.get(namaSheet);
+
+  if (!entry) {
+    entry = cacheEntry<Sertifikat[]>();
+    cache.sertifikat.set(namaSheet, entry);
   }
+
+  return denganCache(entry, async () => {
+    const sheets = await getSheetsService();
+
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId: getSpreadsheetId(),
+      range: `'${namaSheet.replace(/'/g, "''")}'!A:Z`,
+    });
+
+    const rows = (response.data.values || []) as unknown[][];
+
+    return bacaTabel(rows, KOLOM_PESERTA, namaSheet)
+      .map((row) => ({
+        nama: teks(row.nama),
+        instansi: teks(row.instansi),
+        kegiatan: teks(row.kegiatan),
+        sertifikat: teks(row.sertifikat),
+        sheet: namaSheet,
+      }))
+      .filter((item) => item.nama);
+  });
 }
 
 /** Mencari peserta berdasarkan potongan nama di dalam satu kegiatan. */
 export async function searchCertificates(keyword: string, kode: string) {
-  const keywordLower = keyword.toLowerCase().trim();
-  const data = await loadCertificates();
+  const kegiatan = await getDetailKegiatan(kode);
+  if (!kegiatan) return [];
 
-  return data.filter(
-    (item) =>
-      item.sheet === kode && item.nama.toLowerCase().includes(keywordLower),
-  );
+  const namaSheet = await cariSheetPeserta(kegiatan.kode);
+  if (!namaSheet) return [];
+
+  const keywordLower = keyword.toLowerCase().trim();
+  const data = await loadPeserta(namaSheet);
+
+  return data.filter((item) => item.nama.toLowerCase().includes(keywordLower));
 }

@@ -1,3 +1,5 @@
+import type { KegiatanDetail } from "#shared/types";
+
 export default defineApiHandler(async (event) => {
   const kode = String(getQuery(event).kode || "").trim();
 
@@ -15,5 +17,10 @@ export default defineApiHandler(async (event) => {
     return sendFail(event, 404, "Kegiatan tidak ditemukan.");
   }
 
-  return { success: true, data: kegiatan };
+  const data: KegiatanDetail = {
+    ...kegiatan,
+    sertifikatTersedia: !!(await cariSheetPeserta(kegiatan.kode)),
+  };
+
+  return { success: true, data };
 });

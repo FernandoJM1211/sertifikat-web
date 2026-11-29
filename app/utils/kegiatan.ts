@@ -11,7 +11,8 @@ export const LOGO_URL = "/images/logo-lan.png";
 const WIB_OFFSET = 7 * 60 * 60 * 1000;
 
 const POLA_TANGGAL = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/;
-const POLA_WAKTU = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i;
+/** "09:00", "9.00", "9:00:00 AM", "1:30 PM" */
+const POLA_WAKTU = /^(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*(AM|PM)?$/i;
 
 export interface StatusKegiatan {
   text: string;
@@ -45,20 +46,22 @@ function parseTanggal(tanggal: string): TanggalLokal | null {
   };
 }
 
-/** Jam dari spreadsheet ("9:00:00 AM") menjadi { hour, minute } 24 jam. */
+/** Jam ("09:00" atau "9:00:00 AM") menjadi { hour, minute } 24 jam. */
 function parseWaktu(waktu: string) {
   const match = String(waktu).trim().match(POLA_WAKTU);
   if (!match) return null;
 
   let hour = Number(match[1]);
   const minute = Number(match[2]);
-  const period = match[3]!.toUpperCase();
+  const period = match[3]?.toUpperCase();
 
   if (period === "AM") {
     if (hour === 12) hour = 0;
-  } else if (hour !== 12) {
+  } else if (period === "PM" && hour !== 12) {
     hour += 12;
   }
+
+  if (hour > 23 || minute > 59) return null;
 
   return { hour, minute };
 }

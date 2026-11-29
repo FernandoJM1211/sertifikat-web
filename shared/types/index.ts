@@ -1,18 +1,31 @@
-/** Satu baris pada sheet "Kegiatan". */
+/**
+ * Satu baris pada sheet "Kegiatan".
+ * Field opsional bernilai undefined jika kolomnya tidak ada di spreadsheet,
+ * dan "" jika kolomnya ada tetapi selnya kosong.
+ */
 export interface Kegiatan {
   status: string;
   kode: string;
   nama: string;
   flyer: string;
+  /** "DD/MM/YYYY" */
   tanggal: string;
+  /** "HH:MM" (24 jam, WIB) */
   waktu: string;
+  /** "HH:MM" (24 jam, WIB) */
   waktuSelesai: string;
   deskripsi: string;
-  zoom: string;
-  youtube: string;
-  virtualBackground: string;
-  presensi: string;
-  files: string;
+  zoom?: string;
+  youtube?: string;
+  virtualBackground?: string;
+  presensi?: string;
+  files?: string;
+}
+
+/** Detail kegiatan untuk halaman kegiatan. */
+export interface KegiatanDetail extends Kegiatan {
+  /** Sheet peserta untuk kegiatan ini sudah ada di spreadsheet. */
+  sertifikatTersedia: boolean;
 }
 
 /** Data ringkas untuk kartu di beranda. */
