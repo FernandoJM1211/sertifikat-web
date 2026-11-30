@@ -4,9 +4,11 @@
 
   Tampil jika SEMUA syarat terpenuhi:
   - Tanggal hari ini (WIB) masuk PERIODE_AKTIF di bawah.
-  - Perangkat desktop/laptop: layar >= 1024px dengan mouse/touchpad.
   - Pengunjung tidak mengaktifkan "kurangi animasi" di perangkatnya.
-  - Pengunjung tidak mematikannya lewat tombol (diingat di browser).
+  - Pengunjung tidak mematikannya lewat tombol ❄️ (diingat di browser).
+
+  Tampil di semua perangkat. Di layar kecil (HP) jumlah butiran dikurangi
+  agar tetap ringan.
 
   Uji coba: ?efek=salju memaksa salju tampil tanpa memeriksa syarat di atas;
   ?efek=off menyembunyikannya.
@@ -23,30 +25,45 @@
 */
 const PERIODE_AKTIF: { mulai: string; selesai: string } | null = null;
 
-const JUMLAH_BUTIR = 30;
+const JUMLAH_BUTIR = { layarBesar: 30, layarKecil: 15 };
+const BATAS_LAYAR_KECIL = 768;
 const STORAGE_KEY = "efek_salju_dimatikan";
 const WIB_OFFSET = 7 * 60 * 60 * 1000;
+
+interface Butir {
+  left: string;
+  width: string;
+  height: string;
+  opacity: number;
+  animationDuration: string;
+  animationDelay: string;
+  "--goyang": string;
+}
 
 const aktif = ref(false);
 const nyala = ref(true);
 const jeda = ref(false);
+const butir = ref<Butir[]>([]);
 
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
 
-const butir = Array.from({ length: JUMLAH_BUTIR }, () => {
-  const durasi = acak(10, 20);
+function buatButir(jumlah: number): Butir[] {
+  return Array.from({ length: jumlah }, () => {
+    const durasi = acak(10, 20);
+    const ukuran = `${acak(4, 9)}px`;
 
-  return {
-    left: `${acak(0, 100)}%`,
-    width: `${acak(4, 9)}px`,
-    height: "",
-    opacity: acak(0.55, 0.95),
-    animationDuration: `${durasi}s`,
-    // Delay negatif: salju sudah tersebar sejak awal, tidak turun bersamaan.
-    animationDelay: `${-acak(0, durasi)}s`,
-    "--goyang": `${acak(-60, 60)}px`,
-  };
-}).map((b) => ({ ...b, height: b.width }));
+    return {
+      left: `${acak(0, 100)}%`,
+      width: ukuran,
+      height: ukuran,
+      opacity: acak(0.55, 0.95),
+      animationDuration: `${durasi}s`,
+      // Delay negatif: salju sudah tersebar sejak awal, tidak turun bersamaan.
+      animationDelay: `${-acak(0, durasi)}s`,
+      "--goyang": `${acak(-60, 60)}px`,
+    };
+  });
+}
 
 function dalamPeriode() {
   if (!PERIODE_AKTIF) return true;
@@ -61,12 +78,6 @@ function dalamPeriode() {
   return mulai <= selesai
     ? hariIni >= mulai && hariIni <= selesai
     : hariIni >= mulai || hariIni <= selesai;
-}
-
-function perangkatDesktop() {
-  return window.matchMedia(
-    "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
-  ).matches;
 }
 
 function kurangiAnimasi() {
@@ -96,8 +107,7 @@ onMounted(() => {
     aktif.value = true;
     nyala.value = true;
   } else {
-    aktif.value =
-      paksa !== "off" && dalamPeriode() && perangkatDesktop() && !kurangiAnimasi();
+    aktif.value = paksa !== "off" && dalamPeriode() && !kurangiAnimasi();
     if (!aktif.value) return;
 
     try {
@@ -106,6 +116,11 @@ onMounted(() => {
       nyala.value = true;
     }
   }
+
+  const layarKecil = window.innerWidth < BATAS_LAYAR_KECIL;
+  butir.value = buatButir(
+    layarKecil ? JUMLAH_BUTIR.layarKecil : JUMLAH_BUTIR.layarBesar,
+  );
 
   document.addEventListener("visibilitychange", onVisibilityChange);
 });
@@ -124,10 +139,13 @@ onBeforeUnmount(() => {
     <button
       type="button"
       class="salju-toggle"
+      :class="{ mati: !nyala }"
       :aria-pressed="nyala"
+      :aria-label="nyala ? 'Matikan efek salju' : 'Nyalakan efek salju'"
+      :title="nyala ? 'Matikan efek salju' : 'Nyalakan efek salju'"
       @click="toggle"
     >
-      ❄️ {{ nyala ? "Matikan salju" : "Nyalakan salju" }}
+      <span aria-hidden="true">❄️</span>
     </button>
   </template>
 </template>
@@ -172,29 +190,58 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Tombol ikon bulat: berwarna saat aktif, abu-abu pudar saat nonaktif */
 .salju-toggle {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 16px;
+  bottom: 16px;
   z-index: 9001;
-  padding: 8px 14px;
-  font-family: inherit;
-  font-size: 13px;
-  color: #0b2e6f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #dbe6f5;
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    filter 0.2s,
+    opacity 0.2s;
 }
 
 .salju-toggle:hover {
   background: #ffffff;
+  transform: scale(1.08);
+}
+
+.salju-toggle.mati {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.salju-toggle.mati:hover {
+  opacity: 0.85;
 }
 
 .salju-toggle:focus-visible {
   outline: 2px solid #0d6efd;
   outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .salju-toggle {
+    right: 12px;
+    bottom: 12px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
 }
 </style>
