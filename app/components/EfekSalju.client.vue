@@ -145,7 +145,11 @@ onBeforeUnmount(() => {
       :title="nyala ? 'Matikan efek salju' : 'Nyalakan efek salju'"
       @click="toggle"
     >
-      <span aria-hidden="true">❄️</span>
+      <span class="ikon" aria-hidden="true">❄️</span>
+      <!-- Tulisan hanya tampil di layar lebar; di layar kecil cukup ikon -->
+      <span class="teks" aria-hidden="true">
+        {{ nyala ? "Matikan salju" : "Nyalakan salju" }}
+      </span>
     </button>
   </template>
 </template>
@@ -190,44 +194,55 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Tombol ikon bulat: berwarna saat aktif, abu-abu pudar saat nonaktif */
+/*
+  Tombol efek salju.
+  - Layar lebar: ikon + tulisan (bentuk pil).
+  - Layar kecil (<= 768px): ikon saja (bentuk bulat).
+  Saat nonaktif, ikon menjadi abu-abu pudar dan tulisan ikut abu-abu.
+*/
 .salju-toggle {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 20px;
+  bottom: 20px;
   z-index: 9001;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  font-size: 18px;
+  gap: 6px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
   line-height: 1;
+  color: #0b2e6f;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #dbe6f5;
-  border-radius: 50%;
+  border-radius: 999px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
   cursor: pointer;
   transition:
     background 0.2s,
-    transform 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+
+.salju-toggle .ikon {
+  font-size: 15px;
+  transition:
     filter 0.2s,
     opacity 0.2s;
 }
 
 .salju-toggle:hover {
   background: #ffffff;
-  transform: scale(1.08);
+  transform: scale(1.04);
 }
 
 .salju-toggle.mati {
-  filter: grayscale(1);
-  opacity: 0.55;
+  color: #8a94a6;
 }
 
-.salju-toggle.mati:hover {
-  opacity: 0.85;
+.salju-toggle.mati .ikon {
+  filter: grayscale(1);
+  opacity: 0.55;
 }
 
 .salju-toggle:focus-visible {
@@ -239,9 +254,18 @@ onBeforeUnmount(() => {
   .salju-toggle {
     right: 12px;
     bottom: 12px;
+    justify-content: center;
     width: 36px;
     height: 36px;
+    padding: 0;
+  }
+
+  .salju-toggle .ikon {
     font-size: 16px;
+  }
+
+  .salju-toggle .teks {
+    display: none;
   }
 }
 </style>
