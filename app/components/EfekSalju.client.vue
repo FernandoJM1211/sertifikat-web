@@ -3,7 +3,7 @@
   Efek salju musiman.
 
   Tampil jika SEMUA syarat terpenuhi:
-  - Bulan Desember (WIB).
+  - Tanggal hari ini (WIB) masuk PERIODE_AKTIF di bawah.
   - Perangkat desktop/laptop: layar >= 1024px dengan mouse/touchpad.
   - Pengunjung tidak mengaktifkan "kurangi animasi" di perangkatnya.
   - Pengunjung tidak mematikannya lewat tombol (diingat di browser).
@@ -15,8 +15,15 @@
   dan butiran salju tidak menghalangi klik ("tembus klik").
 */
 
+/*
+  PERIODE TAMPIL (format "BB-TT", bulan-tanggal, WIB). Berlaku setiap tahun.
+  - null                                  -> selalu tampil
+  - { mulai: "12-01", selesai: "12-31" }  -> hanya bulan Desember
+  - { mulai: "12-15", selesai: "01-06" }  -> 15 Desember s.d. 6 Januari
+*/
+const PERIODE_AKTIF: { mulai: string; selesai: string } | null = null;
+
 const JUMLAH_BUTIR = 30;
-const BULAN_DESEMBER = 11; // Januari = 0
 const STORAGE_KEY = "efek_salju_dimatikan";
 const WIB_OFFSET = 7 * 60 * 60 * 1000;
 
@@ -41,8 +48,19 @@ const butir = Array.from({ length: JUMLAH_BUTIR }, () => {
   };
 }).map((b) => ({ ...b, height: b.width }));
 
-function musimSalju() {
-  return new Date(Date.now() + WIB_OFFSET).getUTCMonth() === BULAN_DESEMBER;
+function dalamPeriode() {
+  if (!PERIODE_AKTIF) return true;
+
+  const wib = new Date(Date.now() + WIB_OFFSET);
+  const bb = String(wib.getUTCMonth() + 1).padStart(2, "0");
+  const tt = String(wib.getUTCDate()).padStart(2, "0");
+  const hariIni = `${bb}-${tt}`;
+  const { mulai, selesai } = PERIODE_AKTIF;
+
+  // Periode yang melewati pergantian tahun, mis. 12-15 s.d. 01-06
+  return mulai <= selesai
+    ? hariIni >= mulai && hariIni <= selesai
+    : hariIni >= mulai || hariIni <= selesai;
 }
 
 function perangkatDesktop() {
@@ -79,7 +97,7 @@ onMounted(() => {
     nyala.value = true;
   } else {
     aktif.value =
-      paksa !== "off" && musimSalju() && perangkatDesktop() && !kurangiAnimasi();
+      paksa !== "off" && dalamPeriode() && perangkatDesktop() && !kurangiAnimasi();
     if (!aktif.value) return;
 
     try {
