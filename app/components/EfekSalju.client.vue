@@ -3,10 +3,13 @@
   Efek salju musiman.
 
   Tampil jika SEMUA syarat terpenuhi:
-  - Bulan Desember (WIB), atau dipaksa lewat URL ?efek=salju untuk uji coba.
+  - Bulan Desember (WIB).
   - Perangkat desktop/laptop: layar >= 1024px dengan mouse/touchpad.
   - Pengunjung tidak mengaktifkan "kurangi animasi" di perangkatnya.
   - Pengunjung tidak mematikannya lewat tombol (diingat di browser).
+
+  Uji coba: ?efek=salju memaksa salju tampil tanpa memeriksa syarat di atas;
+  ?efek=off menyembunyikannya.
 
   Efek murni CSS di browser pengunjung: tidak menambah beban server,
   dan butiran salju tidak menghalangi klik ("tembus klik").
@@ -39,10 +42,6 @@ const butir = Array.from({ length: JUMLAH_BUTIR }, () => {
 }).map((b) => ({ ...b, height: b.width }));
 
 function musimSalju() {
-  const paksa = new URLSearchParams(window.location.search).get("efek");
-  if (paksa === "salju") return true;
-  if (paksa === "off") return false;
-
   return new Date(Date.now() + WIB_OFFSET).getUTCMonth() === BULAN_DESEMBER;
 }
 
@@ -73,13 +72,21 @@ function onVisibilityChange() {
 }
 
 onMounted(() => {
-  aktif.value = musimSalju() && perangkatDesktop() && !kurangiAnimasi();
-  if (!aktif.value) return;
+  const paksa = new URLSearchParams(window.location.search).get("efek");
 
-  try {
-    nyala.value = localStorage.getItem(STORAGE_KEY) !== "1";
-  } catch {
+  if (paksa === "salju") {
+    aktif.value = true;
     nyala.value = true;
+  } else {
+    aktif.value =
+      paksa !== "off" && musimSalju() && perangkatDesktop() && !kurangiAnimasi();
+    if (!aktif.value) return;
+
+    try {
+      nyala.value = localStorage.getItem(STORAGE_KEY) !== "1";
+    } catch {
+      nyala.value = true;
+    }
   }
 
   document.addEventListener("visibilitychange", onVisibilityChange);
