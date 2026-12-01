@@ -76,12 +76,15 @@ html.tema-salju .logo-container::after {
 }
 
 /*
-  Kartu kegiatan memotong isinya (overflow: hidden), jadi salju
-  diletakkan di dalam tepi atas, menumpuk di atas flyer.
+  Kartu kegiatan aslinya memotong isinya (overflow: hidden) sehingga
+  salju di tepi atas ikut terpotong. Selama tema salju, potongan
+  dipindah ke gambar flyer (sudut atasnya tetap membulat) agar salju
+  bisa duduk di atas tepi kartu, sama seperti kartu "Portal Kegiatan".
 */
-html.tema-salju .kegiatan-card::after {
-  top: 0;
-  left: 0;
-  right: 0;
-  border-radius: 0;
+html.tema-salju .kegiatan-card {
+  overflow: visible;
+}
+
+html.tema-salju .kegiatan-card .card-image {
+  border-radius: 21px 21px 0 0;
 }
