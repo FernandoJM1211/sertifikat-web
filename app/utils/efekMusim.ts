@@ -34,12 +34,31 @@ export function kurangiAnimasi(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+const KEY_UJI_COBA = "efek_uji_coba";
+
 /**
- * Nilai ?efek= di URL untuk uji coba:
- * ?efek=salju, ?efek=kembang-api (paksa tampil), ?efek=off (sembunyikan semua).
+ * Mode uji coba dari ?efek= di URL:
+ * ?efek=salju, ?efek=kembang-api (paksa tampil), ?efek=off (sembunyikan semua),
+ * ?efek=normal (kembali mengikuti jadwal).
+ * Pilihan diingat selama tab browser masih terbuka, jadi tetap berlaku saat
+ * berpindah ke halaman lain.
  */
 export function paramEfek(): string | null {
-  return new URLSearchParams(window.location.search).get("efek");
+  const dariUrl = new URLSearchParams(window.location.search).get("efek");
+
+  try {
+    if (dariUrl === "normal") {
+      sessionStorage.removeItem(KEY_UJI_COBA);
+      return null;
+    }
+    if (dariUrl) {
+      sessionStorage.setItem(KEY_UJI_COBA, dariUrl);
+      return dariUrl;
+    }
+    return sessionStorage.getItem(KEY_UJI_COBA);
+  } catch {
+    return dariUrl === "normal" ? null : dariUrl;
+  }
 }
 
 /** Pilihan pengunjung mematikan efek (diingat di browser). */
