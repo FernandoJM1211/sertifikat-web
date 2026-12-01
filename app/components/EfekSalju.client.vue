@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import "~/assets/css/tema-salju.css";
 /*
   Efek salju musiman.
 
@@ -12,6 +13,10 @@
 
   Uji coba: ?efek=salju memaksa salju tampil tanpa memeriksa syarat di atas;
   ?efek=off (atau ?efek=kembang-api) menyembunyikannya.
+
+  Selama salju menyala, halaman memakai tema salju (kelas "tema-salju" pada
+  <html>, gaya di assets/css/tema-salju.css): pendar es di heading dan
+  salju menumpuk di tepi atas kartu.
 
   Efek murni CSS di browser pengunjung: tidak menambah beban server,
   dan butiran salju tidak menghalangi klik ("tembus klik").
@@ -78,6 +83,14 @@ function toggle() {
   simpanPilihanEfek(STORAGE_KEY, nyala.value);
 }
 
+function aturTema(salju: boolean) {
+  document.documentElement.classList.toggle("tema-salju", salju);
+}
+
+watch(nyala, (v) => {
+  if (aktif.value) aturTema(v);
+});
+
 // Animasi dihentikan saat tab tidak sedang dibuka agar hemat baterai/CPU.
 function onVisibilityChange() {
   jeda.value = document.hidden;
@@ -95,6 +108,8 @@ onMounted(() => {
     nyala.value = !efekDimatikan(STORAGE_KEY);
   }
 
+  aturTema(nyala.value);
+
   const layarKecil = window.innerWidth < BATAS_LAYAR_KECIL;
   butir.value = buatButir(
     layarKecil ? JUMLAH_BUTIR.layarKecil : JUMLAH_BUTIR.layarBesar,
@@ -104,6 +119,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  aturTema(false);
   document.removeEventListener("visibilitychange", onVisibilityChange);
 });
 </script>
