@@ -1,0 +1,355 @@
+/*
+  TEMA MALAM — aktif selama efek kembang api menyala
+  (kelas "tema-malam" dipasang pada <html> oleh EfekKembangApi.client.vue).
+
+  - Latar: ungu gelap di atas, berangsur menjadi biru malam, dengan bintang.
+  - Kartu: kaca gelap transparan (bukan putih).
+  - Teks: heading putih, teks biasa ungu/abu muda agar tetap terbaca.
+  Logo tetap di kotak putih agar warnanya tidak berubah.
+*/
+
+/* ---------- Latar & bintang ---------- */
+
+html.tema-malam body {
+  color: #e2e8f0;
+  background: linear-gradient(
+      180deg,
+      #2a1650 0px,
+      #1d1b4f 420px,
+      #13204a 900px,
+      #0e1836 100%
+    )
+    no-repeat #0e1836;
+}
+
+/* Bintang diam (::before) dan bintang berkelip (::after) di layar teratas. */
+html.tema-malam body::before,
+html.tema-malam body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+html.tema-malam body::before {
+  box-shadow:
+    11.6vw 44.6vh 0 0px rgba(255, 255, 255, 0.45),
+    78.7vw 59.8vh 0 0.5px rgba(255, 255, 255, 0.6),
+    18.6vw 57.0vh 0 0px rgba(255, 255, 255, 0.75),
+    68.3vw 8.2vh 0 0px rgba(255, 255, 255, 0.75),
+    7.6vw 90.3vh 0 0.5px rgba(255, 255, 255, 0.75),
+    50.6vw 15.7vh 0 0px rgba(255, 255, 255, 0.75),
+    93.3vw 38.4vh 0 0px rgba(255, 255, 255, 0.9),
+    86.0vw 45.0vh 0 0px rgba(255, 255, 255, 0.75),
+    76.4vw 83.9vh 0 0px rgba(255, 255, 255, 0.45),
+    47.6vw 50.4vh 0 0.5px rgba(255, 255, 255, 0.75),
+    38.8vw 9.4vh 0 0px rgba(255, 255, 255, 0.6),
+    58.6vw 8.4vh 0 0px rgba(255, 255, 255, 0.9),
+    49.1vw 21.5vh 0 0px rgba(255, 255, 255, 0.45),
+    58.7vw 72.2vh 0 0px rgba(255, 255, 255, 0.45),
+    58.4vw 12.4vh 0 0px rgba(255, 255, 255, 0.6),
+    45.4vw 13.2vh 0 0px rgba(255, 255, 255, 0.45),
+    63.2vw 49.2vh 0 0.5px rgba(255, 255, 255, 0.9),
+    46.3vw 78.4vh 0 0.5px rgba(255, 255, 255, 0.9),
+    19.2vw 45.9vh 0 0px rgba(255, 255, 255, 0.6),
+    48.2vw 74.7vh 0 0px rgba(255, 255, 255, 0.6),
+    36.4vw 63.1vh 0 0px rgba(255, 255, 255, 0.6),
+    77.9vw 30.3vh 0 0px rgba(255, 255, 255, 0.9),
+    66.4vw 42.7vh 0 0px rgba(255, 255, 255, 0.6),
+    70.6vw 41.3vh 0 0px rgba(255, 255, 255, 0.75),
+    92.3vw 50.7vh 0 0px rgba(255, 255, 255, 0.45),
+    46.6vw 62.4vh 0 0px rgba(255, 255, 255, 0.75),
+    15.8vw 56.5vh 0 0px rgba(255, 255, 255, 0.6),
+    36.1vw 55.8vh 0 0px rgba(255, 255, 255, 0.9),
+    68.1vw 78.2vh 0 0px rgba(255, 255, 255, 0.6),
+    11.1vw 24.7vh 0 0px rgba(255, 255, 255, 0.45),
+    46.7vw 72.6vh 0 0px rgba(255, 255, 255, 0.6),
+    40.4vw 55.8vh 0 0px rgba(255, 255, 255, 0.75),
+    53.1vw 12.7vh 0 0.5px rgba(255, 255, 255, 0.45),
+    25.6vw 7.4vh 0 0.5px rgba(255, 255, 255, 0.6),
+    53.0vw 30.4vh 0 0px rgba(255, 255, 255, 0.6),
+    9.4vw 17.0vh 0 0.5px rgba(255, 255, 255, 0.75),
+    38.3vw 82.1vh 0 0px rgba(255, 255, 255, 0.45),
+    2.3vw 42.4vh 0 0px rgba(255, 255, 255, 0.75),
+    18.0vw 27.8vh 0 0.5px rgba(255, 255, 255, 0.6),
+    19.8vw 23.5vh 0 0px rgba(255, 255, 255, 0.75),
+    10.9vw 45.6vh 0 0px rgba(255, 255, 255, 0.6),
+    49.7vw 37.5vh 0 0.5px rgba(255, 255, 255, 0.45),
+    92.8vw 17.0vh 0 0px rgba(255, 255, 255, 0.9),
+    64.5vw 9.8vh 0 0px rgba(255, 255, 255, 0.75),
+    23.0vw 20.6vh 0 0px rgba(255, 255, 255, 0.9),
+    84.0vw 37.3vh 0 0.5px rgba(255, 255, 255, 0.75),
+    75.0vw 72.0vh 0 0.5px rgba(255, 255, 255, 0.6),
+    63.9vw 54.3vh 0 0px rgba(255, 255, 255, 0.6),
+    9.1vw 4.9vh 0 0px rgba(255, 255, 255, 0.6),
+    27.2vw 62.2vh 0 0px rgba(255, 255, 255, 0.75),
+    17.0vw 84.4vh 0 0px rgba(255, 255, 255, 0.45),
+    4.6vw 81.5vh 0 0px rgba(255, 255, 255, 0.45),
+    25.9vw 18.0vh 0 0px rgba(255, 255, 255, 0.9),
+    71.1vw 19.8vh 0 0px rgba(255, 255, 255, 0.6),
+    76.7vw 68.5vh 0 0px rgba(255, 255, 255, 0.75),
+    7.8vw 24.9vh 0 0.5px rgba(255, 255, 255, 0.9),
+    4.2vw 85.0vh 0 0.5px rgba(255, 255, 255, 0.6),
+    77.5vw 20.2vh 0 0.5px rgba(255, 255, 255, 0.9),
+    35.8vw 43.6vh 0 0px rgba(255, 255, 255, 0.75),
+    58.8vw 64.6vh 0 0px rgba(255, 255, 255, 0.45),
+    90.3vw 42.4vh 0 0px rgba(255, 255, 255, 0.9),
+    65.5vw 19.9vh 0 0px rgba(255, 255, 255, 0.9),
+    86.8vw 50.4vh 0 0px rgba(255, 255, 255, 0.6),
+    59.3vw 72.7vh 0 0.5px rgba(255, 255, 255, 0.75),
+    92.4vw 83.5vh 0 0px rgba(255, 255, 255, 0.75),
+    89.0vw 7.6vh 0 0px rgba(255, 255, 255, 0.9),
+    39.8vw 88.0vh 0 0px rgba(255, 255, 255, 0.9),
+    5.5vw 13.3vh 0 0px rgba(255, 255, 255, 0.9),
+    65.7vw 9.6vh 0 0px rgba(255, 255, 255, 0.75),
+    79.8vw 48.0vh 0 0px rgba(255, 255, 255, 0.9);
+}
+
+html.tema-malam body::after {
+  box-shadow:
+    80.3vw 6.8vh 0 0.5px rgba(255, 255, 255, 0.45),
+    18.3vw 15.4vh 0 1px rgba(255, 255, 255, 0.45),
+    59.0vw 7.0vh 0 1px rgba(255, 255, 255, 0.45),
+    50.2vw 42.8vh 0 0.5px rgba(255, 255, 255, 0.9),
+    83.0vw 41.7vh 0 1px rgba(255, 255, 255, 0.9),
+    96.8vw 53.5vh 0 1px rgba(255, 255, 255, 0.6),
+    17.9vw 33.5vh 0 0.5px rgba(255, 255, 255, 0.9),
+    98.7vw 28.3vh 0 0.5px rgba(255, 255, 255, 0.9),
+    97.2vw 50.3vh 0 1px rgba(255, 255, 255, 0.9),
+    39.4vw 48.0vh 0 1px rgba(255, 255, 255, 0.9),
+    33.8vw 1.9vh 0 0.5px rgba(255, 255, 255, 0.45),
+    16.9vw 46.4vh 0 0.5px rgba(255, 255, 255, 0.9),
+    24.5vw 4.2vh 0 1px rgba(255, 255, 255, 0.9),
+    48.4vw 29.9vh 0 0.5px rgba(255, 255, 255, 0.45),
+    82.4vw 49.3vh 0 0.5px rgba(255, 255, 255, 0.6),
+    51.6vw 54.9vh 0 0.5px rgba(255, 255, 255, 0.45);
+  animation: bintang-kelip 3s ease-in-out infinite alternate;
+}
+
+@keyframes bintang-kelip {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Kartu kaca gelap ---------- */
+
+html.tema-malam .hero,
+html.tema-malam .kegiatan-card,
+html.tema-malam .skeleton-card,
+html.tema-malam .empty-state,
+html.tema-malam .search-card,
+html.tema-malam .result-card,
+html.tema-malam .flyer-card,
+html.tema-malam .info-side-card,
+html.tema-malam .desc-card,
+html.tema-malam .file-card,
+html.tema-malam .siaran-card,
+html.tema-malam .hotline-card {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html.tema-malam .kegiatan-card:hover,
+html.tema-malam .result-card:hover,
+html.tema-malam .siaran-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+html.tema-malam .page-header {
+  background: transparent;
+}
+
+html.tema-malam .card-image {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Teks ---------- */
+
+html.tema-malam .header-title h1,
+html.tema-malam .hero h2,
+html.tema-malam .section-header h2,
+html.tema-malam .card-content h3,
+html.tema-malam .empty-state h3,
+html.tema-malam .search-card h2,
+html.tema-malam .hasil-info,
+html.tema-malam .info-side-card h2,
+html.tema-malam .desc-card h3,
+html.tema-malam .file-card h2,
+html.tema-malam .siaran-card h3,
+html.tema-malam .hotline-card h3 {
+  color: #ffffff;
+}
+
+html.tema-malam .header-title p,
+html.tema-malam .hero p,
+html.tema-malam .section-header p,
+html.tema-malam .kegiatan-search-empty,
+html.tema-malam .empty-state,
+html.tema-malam .empty-state p,
+html.tema-malam .search-card p,
+html.tema-malam .description,
+html.tema-malam .desc-card p,
+html.tema-malam .file-card p,
+html.tema-malam .siaran-card p,
+html.tema-malam .hotline-card p,
+html.tema-malam .loading-search p {
+  color: #c7d2fe;
+}
+
+html.tema-malam .card-date,
+html.tema-malam .label,
+html.tema-malam .info-label {
+  color: #a5b4fc;
+}
+
+html.tema-malam .value,
+html.tema-malam .info-value {
+  color: #f1f5f9;
+}
+
+html.tema-malam .notice {
+  color: #fca5a5;
+}
+
+/* ---------- Label status ---------- */
+
+html.tema-malam .status-coming {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+html.tema-malam .status-today {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+html.tema-malam .status-finished {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+html.tema-malam .status-proses {
+  background: rgba(250, 204, 21, 0.15);
+  color: #fde68a;
+}
+
+html.tema-malam .footer-note {
+  background: rgba(94, 200, 255, 0.1);
+  color: #dbeafe;
+}
+
+html.tema-malam .error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+
+/* ---------- Input & tombol ---------- */
+
+html.tema-malam input,
+html.tema-malam .kegiatan-search input {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+html.tema-malam input::placeholder,
+html.tema-malam .kegiatan-search input::placeholder {
+  color: #a5b4fc;
+}
+
+html.tema-malam input:focus,
+html.tema-malam .kegiatan-search input:focus {
+  border-color: #5ec8ff;
+  box-shadow: 0 0 0 3px rgba(94, 200, 255, 0.2);
+}
+
+html.tema-malam .kegiatan-search-icon {
+  color: #a5b4fc;
+}
+
+html.tema-malam .kegiatan-pagination button {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+
+html.tema-malam .kegiatan-pagination button.active {
+  background: #0d6efd;
+  border-color: #0d6efd;
+  color: #ffffff;
+}
+
+/* ---------- Skeleton ---------- */
+
+html.tema-malam .skeleton-image,
+html.tema-malam .skeleton-line,
+html.tema-malam .skeleton-block {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 300% 100%;
+}
+
+html.tema-malam .spinner {
+  border-color: rgba(255, 255, 255, 0.15);
+  border-top-color: #5ec8ff;
+}
+
+/* ---------- Sidebar halaman detail ---------- */
+
+html.tema-malam .sidebar {
+  background: rgba(20, 20, 58, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html.tema-malam .nav-button,
+html.tema-malam .nav-back {
+  color: #c7d2fe;
+}
+
+html.tema-malam .nav-button:hover,
+html.tema-malam .nav-back:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+html.tema-malam .nav-button.active {
+  background: rgba(94, 200, 255, 0.15);
+  color: #7dd3fc;
+}
+
+html.tema-malam .toggle-sidebar {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+html.tema-malam .toggle-sidebar:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html.tema-malam .icon-circle {
+  background: rgba(94, 200, 255, 0.15);
+  color: #7dd3fc;
+}

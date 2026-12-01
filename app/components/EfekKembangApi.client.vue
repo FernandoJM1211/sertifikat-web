@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import "~/assets/css/tema-malam.css";
 /*
   Efek kembang api Tahun Baru.
 
@@ -12,7 +13,7 @@
 
   Digambar di <canvas> yang menempel di bagian atas halaman (ikut tergulir,
   tidak mengikuti layar). Selama efek menyala, halaman memakai tema malam
-  (kelas "tema-malam" pada <html>).
+  (kelas "tema-malam" pada <html>, gaya di assets/css/tema-malam.css).
 
   Ringan: tidak menambah beban server, tidak menghalangi klik, dan berhenti
   saat tab tidak dibuka atau area atas halaman sudah tergulir lewat.
@@ -452,47 +453,3 @@ onBeforeUnmount(() => {
 }
 </style>
 
-<style>
-/*
-  TEMA MALAM — aktif selama efek kembang api menyala.
-  Latar ungu gelap di atas, berangsur menjadi biru malam di bawah.
-  Kartu tetap putih; hanya teks yang langsung berada di atas latar
-  yang dibuat terang agar tetap terbaca.
-*/
-html.tema-malam,
-html.tema-malam body {
-  background-color: #0e1836;
-}
-
-html.tema-malam body {
-  background:
-    radial-gradient(1.5px 1.5px at 12% 8%, #ffffffcc 50%, transparent 51%),
-    radial-gradient(1px 1px at 22% 22%, #ffffffaa 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 38% 5%, #ffffffbb 50%, transparent 51%),
-    radial-gradient(1px 1px at 57% 15%, #ffffff99 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 68% 4%, #ffffffcc 50%, transparent 51%),
-    radial-gradient(1px 1px at 79% 19%, #ffffffaa 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 91% 9%, #ffffffbb 50%, transparent 51%),
-    radial-gradient(1px 1px at 5% 30%, #ffffff88 50%, transparent 51%),
-    radial-gradient(1px 1px at 95% 32%, #ffffff88 50%, transparent 51%),
-    linear-gradient(180deg, #2a1650 0px, #1d1b4f 420px, #13204a 900px, #0e1836 100%);
-  background-repeat: no-repeat;
-  background-size: 100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh,
-    100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh, 100% 100%;
-}
-
-html.tema-malam .page-header {
-  background: transparent;
-}
-
-html.tema-malam .header-title h1,
-html.tema-malam .section-header h2 {
-  color: #ffffff;
-}
-
-html.tema-malam .header-title p,
-html.tema-malam .section-header p,
-html.tema-malam .kegiatan-search-empty {
-  color: #c7d2fe;
-}
-</style>
