@@ -4,7 +4,8 @@
 
   1. Pendar es tipis di heading biru tua.
   2. Salju menumpuk di tepi atas kotak logo, kartu "Portal Kegiatan",
-     dan kartu-kartu kegiatan.
+     kartu-kartu kegiatan, dan kartu utama tiap tab di halaman detail
+     (flyer, kotak sertifikat/presensi/siaran, kartu file).
   3. Pinggiran kartu biru es.
 */
 
@@ -32,7 +33,10 @@ html.tema-salju .hotline-card h3 {
 html.tema-salju .hero,
 html.tema-salju .header-logo,
 html.tema-salju .logo-container,
-html.tema-salju .kegiatan-card {
+html.tema-salju .kegiatan-card,
+html.tema-salju .flyer-card,
+html.tema-salju .tab-content > .search-card,
+html.tema-salju .files-grid > .file-card {
   position: relative;
 }
 
@@ -48,7 +52,10 @@ html.tema-salju .kegiatan-card {
 html.tema-salju .hero::after,
 html.tema-salju .header-logo::after,
 html.tema-salju .logo-container::after,
-html.tema-salju .kegiatan-card::after {
+html.tema-salju .kegiatan-card::after,
+html.tema-salju .flyer-card::after,
+html.tema-salju .tab-content > .search-card::after,
+html.tema-salju .files-grid > .file-card::after {
   --ujung: 12px;
 
   content: "";
