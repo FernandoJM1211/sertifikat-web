@@ -5,6 +5,7 @@
   1. Pendar es tipis di heading biru tua.
   2. Salju menumpuk di tepi atas kotak logo, kartu "Portal Kegiatan",
      dan kartu-kartu kegiatan.
+  3. Pinggiran kartu biru es.
 */
 
 /* ---------- 1. Pendar es di heading ---------- */
@@ -40,31 +41,49 @@ html.tema-salju .kegiatan-card {
   - gundukan bergelombang di atas,
   - lapisan rata di tengah,
   - "tetesan" bulat berbeda ukuran di bawah agar tepinya tidak kaku.
+  background-repeat "round" menyesuaikan lebar gelombang agar tidak ada
+  gundukan yang terpotong di ujung, dan mask membuat kedua ujungnya
+  membulat mulus.
 */
 html.tema-salju .hero::after,
 html.tema-salju .header-logo::after,
 html.tema-salju .logo-container::after,
 html.tema-salju .kegiatan-card::after {
+  --ujung: 12px;
+
   content: "";
   position: absolute;
   z-index: 2;
   top: -7px;
-  left: 18px;
-  right: 18px;
-  height: 20px;
+  left: 16px;
+  right: 16px;
+  height: 22px;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 100%, #ffffff 58%, transparent 61%) 0 0 /
-      70px 9px repeat-x,
-    radial-gradient(ellipse at 50% 100%, #ffffff 58%, transparent 61%) 31px 1px /
-      47px 8px repeat-x,
+      70px 9px round no-repeat,
+    radial-gradient(ellipse at 50% 100%, #ffffff 58%, transparent 61%) 0 1px /
+      47px 8px round no-repeat,
     linear-gradient(#ffffff, #f4f8ff) 0 6px / 100% 8px no-repeat,
     radial-gradient(circle at 50% 0, #f4f8ff 6px, transparent 6.5px) 0 13px /
-      34px 8px repeat-x,
-    radial-gradient(circle at 50% 0, #f4f8ff 4px, transparent 4.5px) 17px 13px /
-      23px 6px repeat-x;
-  border-radius: 10px 10px 4px 4px;
+      34px 8px round no-repeat,
+    radial-gradient(circle at 50% 0, #f4f8ff 4px, transparent 4.5px) 0 13px /
+      23px 6px round no-repeat;
   filter: drop-shadow(0 1px 1.5px rgba(96, 165, 250, 0.55));
+  -webkit-mask:
+    linear-gradient(#000, #000) center / calc(100% - 2 * var(--ujung) + 2px)
+      100% no-repeat,
+    radial-gradient(farthest-side at 100% 55%, #000 96%, transparent) left /
+      var(--ujung) 100% no-repeat,
+    radial-gradient(farthest-side at 0 55%, #000 96%, transparent) right /
+      var(--ujung) 100% no-repeat;
+  mask:
+    linear-gradient(#000, #000) center / calc(100% - 2 * var(--ujung) + 2px)
+      100% no-repeat,
+    radial-gradient(farthest-side at 100% 55%, #000 96%, transparent) left /
+      var(--ujung) 100% no-repeat,
+    radial-gradient(farthest-side at 0 55%, #000 96%, transparent) right /
+      var(--ujung) 100% no-repeat;
 }
 
 /* Kotak logo kecil: tumpukan lebih tipis. */
@@ -87,4 +106,37 @@ html.tema-salju .kegiatan-card {
 
 html.tema-salju .kegiatan-card .card-image {
   border-radius: 21px 21px 0 0;
+}
+
+/* ---------- 3. Pinggiran kartu biru es ---------- */
+
+html.tema-salju .hero,
+html.tema-salju .header-logo,
+html.tema-salju .logo-container,
+html.tema-salju .kegiatan-card,
+html.tema-salju .skeleton-card,
+html.tema-salju .empty-state,
+html.tema-salju .search-card,
+html.tema-salju .result-card,
+html.tema-salju .flyer-card,
+html.tema-salju .info-side-card,
+html.tema-salju .desc-card,
+html.tema-salju .file-card,
+html.tema-salju .siaran-card,
+html.tema-salju .hotline-card {
+  border: 1px solid #c9def8;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 0 0 3px rgba(191, 219, 254, 0.25),
+    0 10px 26px rgba(59, 130, 246, 0.1);
+}
+
+html.tema-salju .kegiatan-card:hover,
+html.tema-salju .result-card:hover,
+html.tema-salju .siaran-card:hover {
+  border-color: #a9cbf5;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 0 0 3px rgba(147, 197, 253, 0.35),
+    0 22px 48px rgba(59, 130, 246, 0.18);
 }
