@@ -23,11 +23,18 @@ const PERIODE_AKTIF: PeriodeEfek | null = { mulai: "01-01", selesai: "01-31" };
 
 /** Jeda antar-peluncuran (ms) dan jumlah percikan per ledakan. */
 const PENGATURAN = {
-  layarBesar: { jedaMin: 900, jedaMax: 2200, percikan: 60 },
-  layarKecil: { jedaMin: 1600, jedaMax: 3200, percikan: 36 },
+  layarBesar: { jedaMin: 1200, jedaMax: 2400, percikan: 90 },
+  layarKecil: { jedaMin: 1800, jedaMax: 3200, percikan: 50 },
 };
 const BATAS_LAYAR_KECIL = 768;
 const STORAGE_KEY = "efek_kembang_api_dimatikan";
+
+/*
+  Area ledakan (proporsi layar): bagian atas-tengah yang lega.
+  Roket meluncur miring dari sisi kiri/kanan menuju area ini.
+*/
+const AREA_LEDAKAN = { xMin: 0.28, xMax: 0.72, yMin: 0.08, yMax: 0.26 };
+const AREA_PELUNCURAN = { yMin: 0.55, yMax: 0.8 };
 
 /* Warna cukup pekat agar terlihat di latar biru muda dan kartu putih. */
 const WARNA = [
@@ -38,14 +45,24 @@ const WARNA = [
   "#2563eb", // biru
   "#10b981", // hijau
 ];
+const WARNA_EMAS = ["#f59e0b", "#d97706", "#fbbf24"];
 
-const GRAVITASI_ROKET = 0.15;
-const GRAVITASI_PERCIKAN = 0.05;
-const GESEKAN = 0.975;
+const GRAVITASI_ROKET = 0.12;
+
+/*
+  Jenis ledakan:
+  - bunga  : bulat penuh, dua warna
+  - cincin : lingkaran rapi
+  - willow : emas, menjuntai pelan seperti pohon dedalu
+  - kerlip : bulat, berkelip di akhir
+*/
+type JenisLedakan = "bunga" | "cincin" | "willow" | "kerlip";
+const JENIS: JenisLedakan[] = ["bunga", "bunga", "cincin", "willow", "kerlip"];
 
 interface Roket {
   x: number;
   y: number;
+  vx: number;
   vy: number;
   warna: string;
 }
@@ -53,11 +70,24 @@ interface Roket {
 interface Percikan {
   x: number;
   y: number;
+  px: number;
+  py: number;
   vx: number;
   vy: number;
   alpha: number;
   pudar: number;
+  gesekan: number;
+  gravitasi: number;
   ukuran: number;
+  warna: string;
+  kerlip: boolean;
+}
+
+interface Kilat {
+  x: number;
+  y: number;
+  r: number;
+  alpha: number;
   warna: string;
 }
 
@@ -68,16 +98,19 @@ const kanvas = ref<HTMLCanvasElement | null>(null);
 let ctx: CanvasRenderingContext2D | null = null;
 let lebar = 0;
 let tinggi = 0;
+let skala = 1;
 let pengaturan = PENGATURAN.layarBesar;
 let roket: Roket[] = [];
 let percikan: Percikan[] = [];
+let kilat: Kilat[] = [];
 let frame = 0;
 let waktuTerakhir = 0;
 let peluncuranBerikut = 0;
 let kanvasBersih = true;
 
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
-const pilih = <T,>(daftar: T[]) => daftar[Math.floor(Math.random() * daftar.length)]!;
+const pilih = <T,>(daftar: T[]) =>
+  daftar[Math.floor(Math.random() * daftar.length)]!;
 
 function ukurUlang() {
   const el = kanvas.value;
@@ -91,42 +124,95 @@ function ukurUlang() {
   ctx = el.getContext("2d");
   ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+  skala = Math.min(Math.max(Math.min(lebar, tinggi) / 800, 0.55), 1.1);
   pengaturan =
     lebar < BATAS_LAYAR_KECIL ? PENGATURAN.layarKecil : PENGATURAN.layarBesar;
 }
 
+/** Luncurkan satu roket miring dari sisi kiri/kanan ke area atas-tengah. */
+function luncurkanDari(kiri: boolean, targetX?: number) {
+  const x0 = kiri ? acak(-0.02, 0.08) * lebar : acak(0.92, 1.02) * lebar;
+  const y0 = acak(AREA_PELUNCURAN.yMin, AREA_PELUNCURAN.yMax) * tinggi;
+  const tx = targetX ?? acak(AREA_LEDAKAN.xMin, AREA_LEDAKAN.xMax) * lebar;
+  const ty = acak(AREA_LEDAKAN.yMin, AREA_LEDAKAN.yMax) * tinggi;
+
+  // Lintasan parabola: roket berhenti naik tepat di (tx, ty), lalu meledak.
+  const vy = -Math.sqrt(2 * GRAVITASI_ROKET * Math.max(y0 - ty, 40));
+  const durasi = -vy / GRAVITASI_ROKET;
+  roket.push({ x: x0, y: y0, vx: (tx - x0) / durasi, vy, warna: pilih(WARNA) });
+}
+
 function luncurkan() {
-  const targetY = tinggi * acak(0.12, 0.4);
-  // Kecepatan awal dihitung agar roket berhenti naik tepat di targetY.
-  const vy = -Math.sqrt(2 * GRAVITASI_ROKET * (tinggi - targetY));
-  roket.push({ x: lebar * acak(0.1, 0.9), y: tinggi, vy, warna: pilih(WARNA) });
+  if (Math.random() < 0.25) {
+    // Salvo: dua roket dari kiri dan kanan bertemu di tengah.
+    const tengah = lebar * acak(0.42, 0.58);
+    luncurkanDari(true, tengah - acak(60, 140) * skala);
+    luncurkanDari(false, tengah + acak(60, 140) * skala);
+  } else {
+    luncurkanDari(Math.random() < 0.5);
+  }
 }
 
 function ledakkan(r: Roket) {
-  const skala = Math.min(Math.max(Math.min(lebar, tinggi) / 800, 0.6), 1);
-  const cincin = Math.random() < 0.3; // sebagian berbentuk cincin rapi
-  const warnaKedua = Math.random() < 0.4 ? pilih(WARNA) : r.warna;
-  const n = pengaturan.percikan;
+  const jenis = pilih(JENIS);
+  const n =
+    jenis === "cincin"
+      ? Math.round(pengaturan.percikan * 0.7)
+      : pengaturan.percikan;
+  const warnaKedua = pilih(WARNA);
+
+  kilat.push({ x: r.x, y: r.y, r: 70 * skala, alpha: 0.6, warna: r.warna });
 
   for (let i = 0; i < n; i++) {
-    const sudut = (Math.PI * 2 * i) / n + acak(-0.05, 0.05);
-    const laju = (cincin ? 4 : acak(1, 5)) * skala;
+    const sudut = (Math.PI * 2 * i) / n + acak(-0.04, 0.04);
+    let laju: number;
+    let warna = r.warna;
+    let gesekan = 0.965;
+    let gravitasi = 0.045;
+    let pudar = acak(0.011, 0.018);
+    let ukuran = acak(1.6, 2.4);
+
+    switch (jenis) {
+      case "cincin":
+        laju = acak(5.2, 5.6);
+        break;
+      case "willow":
+        laju = acak(1.5, 4);
+        warna = pilih(WARNA_EMAS);
+        gesekan = 0.975;
+        gravitasi = 0.03;
+        pudar = acak(0.006, 0.01);
+        ukuran = acak(1.3, 2);
+        break;
+      default:
+        // Akar kuadrat: percikan menyebar merata di dalam lingkaran.
+        laju = Math.sqrt(Math.random()) * 5.8 + 0.4;
+        if (jenis === "bunga" && i % 2) warna = warnaKedua;
+    }
+
+    laju *= skala;
     percikan.push({
       x: r.x,
       y: r.y,
+      px: r.x,
+      py: r.y,
       vx: Math.cos(sudut) * laju,
       vy: Math.sin(sudut) * laju,
       alpha: 1,
-      pudar: acak(0.012, 0.022),
-      ukuran: acak(1.6, 2.6),
-      warna: i % 2 ? warnaKedua : r.warna,
+      pudar,
+      gesekan,
+      gravitasi,
+      ukuran,
+      warna,
+      kerlip: jenis === "kerlip",
     });
   }
 }
 
 function gambar(waktu: number) {
   frame = requestAnimationFrame(gambar);
-  if (!ctx) return;
+  const c = ctx;
+  if (!c) return;
 
   // dt dinormalisasi ke 60 fps; dibatasi agar tidak "melompat" setelah jeda.
   const dt = Math.min((waktu - waktuTerakhir) / 16.67 || 1, 3);
@@ -138,14 +224,33 @@ function gambar(waktu: number) {
   }
 
   // Pudarkan gambar sebelumnya sedikit demi sedikit -> jejak ekor.
-  ctx.globalCompositeOperation = "destination-out";
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
-  ctx.fillRect(0, 0, lebar, tinggi);
-  ctx.globalCompositeOperation = "source-over";
+  c.globalCompositeOperation = "destination-out";
+  c.globalAlpha = 1;
+  c.fillStyle = "rgba(0, 0, 0, 0.2)";
+  c.fillRect(0, 0, lebar, tinggi);
+  c.globalCompositeOperation = "source-over";
+  c.lineCap = "round";
+
+  // Kilatan cahaya sesaat di titik ledakan.
+  kilat = kilat.filter((k) => {
+    const g = c.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.r);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.3, k.warna);
+    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    c.globalAlpha = k.alpha;
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(k.x, k.y, k.r, 0, Math.PI * 2);
+    c.fill();
+    k.alpha -= 0.08 * dt;
+    return k.alpha > 0;
+  });
 
   roket = roket.filter((r) => {
+    const px = r.x;
+    const py = r.y;
     r.vy += GRAVITASI_ROKET * dt;
+    r.x += r.vx * dt;
     r.y += r.vy * dt;
 
     if (r.vy >= 0) {
@@ -153,34 +258,63 @@ function gambar(waktu: number) {
       return false;
     }
 
-    ctx!.globalAlpha = 0.9;
-    ctx!.fillStyle = r.warna;
-    ctx!.beginPath();
-    ctx!.arc(r.x, r.y, 2, 0, Math.PI * 2);
-    ctx!.fill();
+    c.globalAlpha = 1;
+    c.strokeStyle = r.warna;
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(r.x, r.y);
+    c.stroke();
+
+    // Percik api kecil di belakang roket.
+    if (Math.random() < 0.5 * dt) {
+      percikan.push({
+        x: r.x,
+        y: r.y,
+        px: r.x,
+        py: r.y,
+        vx: acak(-0.5, 0.5),
+        vy: acak(0, 1),
+        alpha: 0.8,
+        pudar: 0.05,
+        gesekan: 0.95,
+        gravitasi: 0.03,
+        ukuran: 1.2,
+        warna: pilih(WARNA_EMAS),
+        kerlip: false,
+      });
+    }
     return true;
   });
 
-  const gesekan = Math.pow(GESEKAN, dt);
+  // Percikan digambar sebagai goresan pendek (posisi lama -> baru).
   percikan = percikan.filter((p) => {
+    const gesekan = Math.pow(p.gesekan, dt);
+    p.px = p.x;
+    p.py = p.y;
     p.vx *= gesekan;
-    p.vy = p.vy * gesekan + GRAVITASI_PERCIKAN * dt;
+    p.vy = p.vy * gesekan + p.gravitasi * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.alpha -= p.pudar * dt;
     if (p.alpha <= 0) return false;
 
-    ctx!.globalAlpha = p.alpha;
-    ctx!.fillStyle = p.warna;
-    ctx!.beginPath();
-    ctx!.arc(p.x, p.y, p.ukuran, 0, Math.PI * 2);
-    ctx!.fill();
+    // Jenis "kerlip": berkelip acak menjelang padam.
+    if (p.kerlip && p.alpha < 0.5 && Math.random() < 0.5) return true;
+
+    c.globalAlpha = Math.min(p.alpha * 1.3, 1);
+    c.strokeStyle = p.warna;
+    c.lineWidth = p.ukuran;
+    c.beginPath();
+    c.moveTo(p.px, p.py);
+    c.lineTo(p.x + 0.01, p.y);
+    c.stroke();
     return true;
   });
 
   // Hapus sisa jejak samar saat langit sedang kosong.
-  const kosong = roket.length === 0 && percikan.length === 0;
-  if (kosong && !kanvasBersih) ctx.clearRect(0, 0, lebar, tinggi);
+  const kosong = !roket.length && !percikan.length && !kilat.length;
+  if (kosong && !kanvasBersih) c.clearRect(0, 0, lebar, tinggi);
   kanvasBersih = kosong;
 }
 
@@ -188,7 +322,7 @@ function mulai() {
   if (frame || !nyala.value || document.hidden) return;
   ukurUlang();
   waktuTerakhir = performance.now();
-  peluncuranBerikut = waktuTerakhir + 300;
+  peluncuranBerikut = waktuTerakhir + 400;
   frame = requestAnimationFrame(gambar);
 }
 
@@ -197,6 +331,7 @@ function berhenti() {
   frame = 0;
   roket = [];
   percikan = [];
+  kilat = [];
   ctx?.clearRect(0, 0, lebar, tinggi);
 }
 
@@ -269,6 +404,5 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.9;
 }
 </style>
