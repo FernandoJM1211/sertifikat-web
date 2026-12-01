@@ -25,13 +25,14 @@
 */
 const PERIODE_AKTIF: { mulai: string; selesai: string } | null = null;
 
-const JUMLAH_BUTIR = { layarBesar: 30, layarKecil: 15 };
+/** Jumlah butiran per jenis; di layar kecil dikurangi agar tetap ringan. */
+const JUMLAH_BUTIR = {
+  layarBesar: { titik: 20, kristal: 8 },
+  layarKecil: { titik: 10, kristal: 4 },
+};
 const BATAS_LAYAR_KECIL = 768;
 const STORAGE_KEY = "efek_salju_dimatikan";
 const WIB_OFFSET = 7 * 60 * 60 * 1000;
-
-/** Porsi butiran berbentuk kristal ❄; sisanya titik bulat. */
-const PORSI_KRISTAL = 0.35;
 
 interface Butir {
   bentuk: "titik" | "kristal";
@@ -45,10 +46,10 @@ const butir = ref<Butir[]>([]);
 
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
 
-function buatButir(jumlah: number): Butir[] {
-  return Array.from({ length: jumlah }, () => {
+function buatButir(jumlah: { titik: number; kristal: number }): Butir[] {
+  return Array.from({ length: jumlah.titik + jumlah.kristal }, (_, i) => {
     const durasi = acak(10, 20);
-    const kristal = Math.random() < PORSI_KRISTAL;
+    const kristal = i >= jumlah.titik;
 
     const style: Butir["style"] = {
       left: `${acak(0, 100)}%`,
