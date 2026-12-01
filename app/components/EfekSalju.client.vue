@@ -30,14 +30,12 @@ const BATAS_LAYAR_KECIL = 768;
 const STORAGE_KEY = "efek_salju_dimatikan";
 const WIB_OFFSET = 7 * 60 * 60 * 1000;
 
+/** Porsi butiran berbentuk kristal ❄; sisanya titik bulat. */
+const PORSI_KRISTAL = 0.35;
+
 interface Butir {
-  left: string;
-  width: string;
-  height: string;
-  opacity: number;
-  animationDuration: string;
-  animationDelay: string;
-  "--goyang": string;
+  bentuk: "titik" | "kristal";
+  style: Record<string, string | number>;
 }
 
 const aktif = ref(false);
@@ -50,18 +48,27 @@ const acak = (min: number, max: number) => min + Math.random() * (max - min);
 function buatButir(jumlah: number): Butir[] {
   return Array.from({ length: jumlah }, () => {
     const durasi = acak(10, 20);
-    const ukuran = `${acak(4, 9)}px`;
+    const kristal = Math.random() < PORSI_KRISTAL;
 
-    return {
+    const style: Butir["style"] = {
       left: `${acak(0, 100)}%`,
-      width: ukuran,
-      height: ukuran,
-      opacity: acak(0.55, 0.95),
+      opacity: acak(0.65, 1),
       animationDuration: `${durasi}s`,
       // Delay negatif: salju sudah tersebar sejak awal, tidak turun bersamaan.
       animationDelay: `${-acak(0, durasi)}s`,
       "--goyang": `${acak(-60, 60)}px`,
     };
+
+    if (kristal) {
+      style.fontSize = `${acak(12, 20)}px`;
+      style["--putar"] = `${acak(180, 360) * (Math.random() < 0.5 ? -1 : 1)}deg`;
+    } else {
+      const ukuran = `${acak(5, 11)}px`;
+      style.width = ukuran;
+      style.height = ukuran;
+    }
+
+    return { bentuk: kristal ? "kristal" : "titik", style };
   });
 }
 
@@ -133,7 +140,14 @@ onBeforeUnmount(() => {
 <template>
   <template v-if="aktif">
     <div v-if="nyala" class="salju" :class="{ jeda }" aria-hidden="true">
-      <span v-for="(b, i) in butir" :key="i" class="butir" :style="b"></span>
+      <span
+        v-for="(b, i) in butir"
+        :key="i"
+        class="butir"
+        :class="b.bentuk"
+        :style="b.style"
+        >{{ b.bentuk === "kristal" ? "❄︎" : "" }}</span
+      >
     </div>
 
     <button
@@ -165,15 +179,33 @@ onBeforeUnmount(() => {
 
 .butir {
   position: absolute;
-  top: -12px;
-  border-radius: 50%;
-  /* Putih dengan tepi biru muda agar tetap terlihat di latar terang */
-  background: radial-gradient(circle, #ffffff 0%, #ffffff 45%, #cfe0fa 100%);
-  box-shadow: 0 0 6px rgba(13, 110, 253, 0.25);
+  top: -24px;
   animation-name: turun;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
+}
+
+/*
+  Warna biru muda (bukan putih polos) agar salju tetap terlihat
+  di latar biru muda maupun di atas kartu putih.
+*/
+.butir.titik {
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #e6f0fc 35%, #a8c8f0 100%);
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.35);
+}
+
+.butir.kristal {
+  line-height: 1;
+  color: #8fb3e8;
+  /* ︎ di teks + properti ini: tampil sebagai simbol, bukan emoji berwarna */
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
+  font-variant-emoji: text;
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 6px rgba(37, 99, 235, 0.35);
+  animation-name: turun-putar;
 }
 
 .salju.jeda .butir {
@@ -191,6 +223,22 @@ onBeforeUnmount(() => {
 
   100% {
     transform: translate3d(0, 105vh, 0);
+  }
+}
+
+/* Kristal ❄ berputar pelan sambil turun */
+@keyframes turun-putar {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(var(--goyang), 52vh, 0)
+      rotate(calc(var(--putar) / 2));
+  }
+
+  100% {
+    transform: translate3d(0, 105vh, 0) rotate(var(--putar));
   }
 }
 
