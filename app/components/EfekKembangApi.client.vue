@@ -10,8 +10,12 @@
   Uji coba: ?efek=kembang-api memaksa tampil tanpa memeriksa syarat di atas;
   ?efek=off (atau ?efek=salju) menyembunyikannya.
 
-  Digambar di <canvas> di browser pengunjung: tidak menambah beban server,
-  tidak menghalangi klik, dan berhenti saat tab tidak sedang dibuka.
+  Digambar di <canvas> yang menempel di bagian atas halaman (ikut tergulir,
+  tidak mengikuti layar). Selama efek menyala, halaman memakai tema malam
+  (kelas "tema-malam" pada <html>).
+
+  Ringan: tidak menambah beban server, tidak menghalangi klik, dan berhenti
+  saat tab tidak dibuka atau area atas halaman sudah tergulir lewat.
 */
 
 /*
@@ -36,16 +40,17 @@ const STORAGE_KEY = "efek_kembang_api_dimatikan";
 const AREA_LEDAKAN = { xMin: 0.28, xMax: 0.72, yMin: 0.08, yMax: 0.26 };
 const AREA_PELUNCURAN = { yMin: 0.55, yMax: 0.8 };
 
-/* Warna cukup pekat agar terlihat di latar biru muda dan kartu putih. */
+/* Warna cerah agar menyala di langit tema malam. */
 const WARNA = [
-  "#f59e0b", // emas
-  "#ef4444", // merah
-  "#ec4899", // merah muda
-  "#8b5cf6", // ungu
-  "#2563eb", // biru
-  "#10b981", // hijau
+  "#ffd166", // emas
+  "#ff5d73", // merah
+  "#ff7ad9", // merah muda
+  "#b388ff", // ungu
+  "#5ec8ff", // biru langit
+  "#7dffb3", // hijau mint
+  "#ffffff", // putih
 ];
-const WARNA_EMAS = ["#f59e0b", "#d97706", "#fbbf24"];
+const WARNA_EMAS = ["#ffd166", "#ffb347", "#ffe8a3"];
 
 const GRAVITASI_ROKET = 0.12;
 
@@ -107,6 +112,8 @@ let frame = 0;
 let waktuTerakhir = 0;
 let peluncuranBerikut = 0;
 let kanvasBersih = true;
+let terlihat = true;
+let pengamat: IntersectionObserver | null = null;
 
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
 const pilih = <T,>(daftar: T[]) =>
@@ -116,9 +123,15 @@ function ukurUlang() {
   const el = kanvas.value;
   if (!el) return;
 
+  // Di HP, tinggi layar berubah saat address bar muncul/hilang ketika
+  // menggulir; kanvas hanya diukur ulang jika lebarnya berubah.
+  const lebarBaru = document.documentElement.clientWidth;
+  if (ctx && lebarBaru === lebar) return;
+
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  lebar = window.innerWidth;
+  lebar = lebarBaru;
   tinggi = window.innerHeight;
+  el.style.height = `${tinggi}px`;
   el.width = Math.round(lebar * dpr);
   el.height = Math.round(tinggi * dpr);
   ctx = el.getContext("2d");
@@ -319,7 +332,7 @@ function gambar(waktu: number) {
 }
 
 function mulai() {
-  if (frame || !nyala.value || document.hidden) return;
+  if (frame || !nyala.value || document.hidden || !terlihat) return;
   ukurUlang();
   waktuTerakhir = performance.now();
   peluncuranBerikut = waktuTerakhir + 400;
@@ -327,6 +340,7 @@ function mulai() {
 }
 
 function berhenti() {
+  if (!frame) return;
   cancelAnimationFrame(frame);
   frame = 0;
   roket = [];
@@ -346,10 +360,35 @@ function onVisibilityChange() {
   else mulai();
 }
 
+/* Berhenti menggambar saat area atas halaman sudah tergulir lewat. */
+function amati() {
+  pengamat?.disconnect();
+  if (!kanvas.value || !("IntersectionObserver" in window)) return;
+
+  pengamat = new IntersectionObserver(([entri]) => {
+    terlihat = !!entri?.isIntersecting;
+    if (terlihat) mulai();
+    else berhenti();
+  });
+  pengamat.observe(kanvas.value);
+}
+
+function aturTema(malam: boolean) {
+  document.documentElement.classList.toggle("tema-malam", malam);
+}
+
 watch(nyala, async (v) => {
-  if (!v) return berhenti();
+  aturTema(v);
+  if (!v) {
+    pengamat?.disconnect();
+    berhenti();
+    ctx = null;
+    return;
+  }
   await nextTick(); // tunggu <canvas> dirender ulang
+  terlihat = true;
   mulai();
+  amati();
 });
 
 onMounted(async () => {
@@ -365,13 +404,17 @@ onMounted(async () => {
     nyala.value = !efekDimatikan(STORAGE_KEY);
   }
 
+  aturTema(nyala.value);
   await nextTick();
   mulai();
+  amati();
   window.addEventListener("resize", ukurUlang);
   document.addEventListener("visibilitychange", onVisibilityChange);
 });
 
 onBeforeUnmount(() => {
+  aturTema(false);
+  pengamat?.disconnect();
   berhenti();
   window.removeEventListener("resize", ukurUlang);
   document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -397,12 +440,59 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* Menempel di bagian atas halaman (ikut tergulir), setinggi satu layar. */
 .kembang-api {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
   z-index: 9000; /* di bawah popup SKM (9999) */
   width: 100%;
-  height: 100%;
+  height: 100vh;
   pointer-events: none;
+}
+</style>
+
+<style>
+/*
+  TEMA MALAM — aktif selama efek kembang api menyala.
+  Latar ungu gelap di atas, berangsur menjadi biru malam di bawah.
+  Kartu tetap putih; hanya teks yang langsung berada di atas latar
+  yang dibuat terang agar tetap terbaca.
+*/
+html.tema-malam,
+html.tema-malam body {
+  background-color: #0e1836;
+}
+
+html.tema-malam body {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 8%, #ffffffcc 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 22%, #ffffffaa 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 5%, #ffffffbb 50%, transparent 51%),
+    radial-gradient(1px 1px at 57% 15%, #ffffff99 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 68% 4%, #ffffffcc 50%, transparent 51%),
+    radial-gradient(1px 1px at 79% 19%, #ffffffaa 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 91% 9%, #ffffffbb 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 30%, #ffffff88 50%, transparent 51%),
+    radial-gradient(1px 1px at 95% 32%, #ffffff88 50%, transparent 51%),
+    linear-gradient(180deg, #2a1650 0px, #1d1b4f 420px, #13204a 900px, #0e1836 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh,
+    100% 100vh, 100% 100vh, 100% 100vh, 100% 100vh, 100% 100%;
+}
+
+html.tema-malam .page-header {
+  background: transparent;
+}
+
+html.tema-malam .header-title h1,
+html.tema-malam .section-header h2 {
+  color: #ffffff;
+}
+
+html.tema-malam .header-title p,
+html.tema-malam .section-header p,
+html.tema-malam .kegiatan-search-empty {
+  color: #c7d2fe;
 }
 </style>
