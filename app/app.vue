@@ -16,4 +16,5 @@ useHead({
   <NuxtPage />
   <SkmPopup />
   <EfekSalju />
+  <EfekKembangApi />
 </template>

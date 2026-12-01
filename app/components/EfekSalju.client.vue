@@ -11,7 +11,7 @@
   agar tetap ringan.
 
   Uji coba: ?efek=salju memaksa salju tampil tanpa memeriksa syarat di atas;
-  ?efek=off menyembunyikannya.
+  ?efek=off (atau ?efek=kembang-api) menyembunyikannya.
 
   Efek murni CSS di browser pengunjung: tidak menambah beban server,
   dan butiran salju tidak menghalangi klik ("tembus klik").
@@ -22,8 +22,9 @@
   - null                                  -> selalu tampil
   - { mulai: "12-01", selesai: "12-31" }  -> hanya bulan Desember
   - { mulai: "12-15", selesai: "01-06" }  -> 15 Desember s.d. 6 Januari
+  Januari dipakai efek kembang api (EfekKembangApi.client.vue).
 */
-const PERIODE_AKTIF: { mulai: string; selesai: string } | null = null;
+const PERIODE_AKTIF: PeriodeEfek | null = { mulai: "12-01", selesai: "12-31" };
 
 /** Jumlah butiran per jenis; di layar kecil dikurangi agar tetap ringan. */
 const JUMLAH_BUTIR = {
@@ -32,7 +33,6 @@ const JUMLAH_BUTIR = {
 };
 const BATAS_LAYAR_KECIL = 768;
 const STORAGE_KEY = "efek_salju_dimatikan";
-const WIB_OFFSET = 7 * 60 * 60 * 1000;
 
 interface Butir {
   bentuk: "titik" | "kristal";
@@ -73,34 +73,9 @@ function buatButir(jumlah: { titik: number; kristal: number }): Butir[] {
   });
 }
 
-function dalamPeriode() {
-  if (!PERIODE_AKTIF) return true;
-
-  const wib = new Date(Date.now() + WIB_OFFSET);
-  const bb = String(wib.getUTCMonth() + 1).padStart(2, "0");
-  const tt = String(wib.getUTCDate()).padStart(2, "0");
-  const hariIni = `${bb}-${tt}`;
-  const { mulai, selesai } = PERIODE_AKTIF;
-
-  // Periode yang melewati pergantian tahun, mis. 12-15 s.d. 01-06
-  return mulai <= selesai
-    ? hariIni >= mulai && hariIni <= selesai
-    : hariIni >= mulai || hariIni <= selesai;
-}
-
-function kurangiAnimasi() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function toggle() {
   nyala.value = !nyala.value;
-
-  try {
-    if (nyala.value) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, "1");
-  } catch {
-    // Penyimpanan diblokir browser: pilihan hanya berlaku di halaman ini.
-  }
+  simpanPilihanEfek(STORAGE_KEY, nyala.value);
 }
 
 // Animasi dihentikan saat tab tidak sedang dibuka agar hemat baterai/CPU.
@@ -109,20 +84,15 @@ function onVisibilityChange() {
 }
 
 onMounted(() => {
-  const paksa = new URLSearchParams(window.location.search).get("efek");
+  const paksa = paramEfek();
 
   if (paksa === "salju") {
     aktif.value = true;
     nyala.value = true;
   } else {
-    aktif.value = paksa !== "off" && dalamPeriode() && !kurangiAnimasi();
+    aktif.value = !paksa && dalamPeriodeEfek(PERIODE_AKTIF) && !kurangiAnimasi();
     if (!aktif.value) return;
-
-    try {
-      nyala.value = localStorage.getItem(STORAGE_KEY) !== "1";
-    } catch {
-      nyala.value = true;
-    }
+    nyala.value = !efekDimatikan(STORAGE_KEY);
   }
 
   const layarKecil = window.innerWidth < BATAS_LAYAR_KECIL;
@@ -151,21 +121,7 @@ onBeforeUnmount(() => {
       >
     </div>
 
-    <button
-      type="button"
-      class="salju-toggle"
-      :class="{ mati: !nyala }"
-      :aria-pressed="nyala"
-      :aria-label="nyala ? 'Matikan efek salju' : 'Nyalakan efek salju'"
-      :title="nyala ? 'Matikan efek salju' : 'Nyalakan efek salju'"
-      @click="toggle"
-    >
-      <span class="ikon" aria-hidden="true">❄️</span>
-      <!-- Tulisan hanya tampil di layar lebar; di layar kecil cukup ikon -->
-      <span class="teks" aria-hidden="true">
-        {{ nyala ? "Matikan salju" : "Nyalakan salju" }}
-      </span>
-    </button>
+    <TombolEfek ikon="❄️" nama="salju" :nyala="nyala" @toggle="toggle" />
   </template>
 </template>
 
@@ -240,81 +196,6 @@ onBeforeUnmount(() => {
 
   100% {
     transform: translate3d(0, 105vh, 0) rotate(var(--putar));
-  }
-}
-
-/*
-  Tombol efek salju.
-  - Layar lebar: ikon + tulisan (bentuk pil).
-  - Layar kecil (<= 768px): ikon saja (bentuk bulat).
-  Saat nonaktif, ikon menjadi abu-abu pudar dan tulisan ikut abu-abu.
-*/
-.salju-toggle {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 9001;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1;
-  color: #0b2e6f;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #dbe6f5;
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    color 0.2s,
-    transform 0.2s;
-}
-
-.salju-toggle .ikon {
-  font-size: 15px;
-  transition:
-    filter 0.2s,
-    opacity 0.2s;
-}
-
-.salju-toggle:hover {
-  background: #ffffff;
-  transform: scale(1.04);
-}
-
-.salju-toggle.mati {
-  color: #8a94a6;
-}
-
-.salju-toggle.mati .ikon {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-
-.salju-toggle:focus-visible {
-  outline: 2px solid #0d6efd;
-  outline-offset: 2px;
-}
-
-@media (max-width: 768px) {
-  .salju-toggle {
-    right: 12px;
-    bottom: 12px;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-  }
-
-  .salju-toggle .ikon {
-    font-size: 16px;
-  }
-
-  .salju-toggle .teks {
-    display: none;
   }
 }
 </style>
