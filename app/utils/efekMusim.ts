@@ -70,6 +70,22 @@ export function efekDimatikan(key: string): boolean {
   }
 }
 
+/**
+ * Ikuti perubahan pilihan dari tab/jendela lain di situs yang sama,
+ * agar tombol di semua halaman yang terbuka tetap sinkron.
+ * Mengembalikan fungsi untuk berhenti memantau.
+ */
+export function pantauPilihanEfek(
+  key: string,
+  onUbah: (nyala: boolean) => void,
+): () => void {
+  const handler = (e: StorageEvent) => {
+    if (e.key === key) onUbah(e.newValue !== "1");
+  };
+  window.addEventListener("storage", handler);
+  return () => window.removeEventListener("storage", handler);
+}
+
 export function simpanPilihanEfek(key: string, nyala: boolean) {
   try {
     if (nyala) localStorage.removeItem(key);

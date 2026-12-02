@@ -115,6 +115,7 @@ let peluncuranBerikut = 0;
 let kanvasBersih = true;
 let terlihat = true;
 let pengamat: IntersectionObserver | null = null;
+let berhentiPantau: (() => void) | null = null;
 
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
 const pilih = <T,>(daftar: T[]) =>
@@ -395,17 +396,15 @@ watch(nyala, async (v) => {
 onMounted(async () => {
   const paksa = paramEfek();
 
-  if (paksa === "kembang-api") {
-    aktif.value = true;
-    nyala.value = true;
-  } else {
-    aktif.value =
-      !paksa && dalamPeriodeEfek(PERIODE_AKTIF) && !kurangiAnimasi();
-    if (!aktif.value) return;
-    nyala.value = !efekDimatikan(STORAGE_KEY);
-  }
+  aktif.value =
+    paksa === "kembang-api" ||
+    (!paksa && dalamPeriodeEfek(PERIODE_AKTIF) && !kurangiAnimasi());
+  if (!aktif.value) return;
 
+  // Pilihan mati/nyala berlaku di semua halaman (juga saat mode uji coba).
+  nyala.value = !efekDimatikan(STORAGE_KEY);
   aturTema(nyala.value);
+  berhentiPantau = pantauPilihanEfek(STORAGE_KEY, (v) => (nyala.value = v));
   await nextTick();
   mulai();
   amati();
@@ -415,6 +414,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   aturTema(false);
+  berhentiPantau?.();
   pengamat?.disconnect();
   berhenti();
   window.removeEventListener("resize", ukurUlang);

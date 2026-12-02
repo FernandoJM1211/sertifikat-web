@@ -4,6 +4,10 @@
   - Layar lebar: ikon + tulisan (bentuk pil).
   - Layar kecil (<= 768px): ikon saja (bentuk bulat).
   Saat nonaktif, ikon menjadi abu-abu pudar dan tulisan ikut abu-abu.
+
+  Ukuran ditetapkan lengkap di sini karena halaman detail punya gaya umum
+  untuk semua <button> (tinggi 48px, huruf tebal) yang tidak boleh ikut
+  mengubah tombol ini.
 */
 const props = defineProps<{
   ikon: string;
@@ -43,10 +47,16 @@ const label = computed(
   display: flex;
   align-items: center;
   gap: 6px;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
   padding: 8px 14px;
   font-family: inherit;
   font-size: 13px;
+  font-weight: 400;
   line-height: 1;
+  white-space: nowrap;
   color: #0b2e6f;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #dbe6f5;
@@ -68,6 +78,7 @@ const label = computed(
 
 .efek-toggle:hover {
   background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
   transform: scale(1.04);
 }
 

@@ -49,6 +49,8 @@ const nyala = ref(true);
 const jeda = ref(false);
 const butir = ref<Butir[]>([]);
 
+let berhentiPantau: (() => void) | null = null;
+
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
 
 function buatButir(jumlah: { titik: number; kristal: number }): Butir[] {
@@ -99,16 +101,15 @@ function onVisibilityChange() {
 onMounted(() => {
   const paksa = paramEfek();
 
-  if (paksa === "salju") {
-    aktif.value = true;
-    nyala.value = true;
-  } else {
-    aktif.value = !paksa && dalamPeriodeEfek(PERIODE_AKTIF) && !kurangiAnimasi();
-    if (!aktif.value) return;
-    nyala.value = !efekDimatikan(STORAGE_KEY);
-  }
+  aktif.value =
+    paksa === "salju" ||
+    (!paksa && dalamPeriodeEfek(PERIODE_AKTIF) && !kurangiAnimasi());
+  if (!aktif.value) return;
 
+  // Pilihan mati/nyala berlaku di semua halaman (juga saat mode uji coba).
+  nyala.value = !efekDimatikan(STORAGE_KEY);
   aturTema(nyala.value);
+  berhentiPantau = pantauPilihanEfek(STORAGE_KEY, (v) => (nyala.value = v));
 
   const layarKecil = window.innerWidth < BATAS_LAYAR_KECIL;
   butir.value = buatButir(
@@ -120,6 +121,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   aturTema(false);
+  berhentiPantau?.();
   document.removeEventListener("visibilitychange", onVisibilityChange);
 });
 </script>
