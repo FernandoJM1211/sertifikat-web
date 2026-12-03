@@ -61,6 +61,12 @@ export function paramEfek(): string | null {
   }
 }
 
+/**
+ * Event yang dikirim saat pengunjung menekan tombol salju
+ * (detail: true = salju dinyalakan, false = dimatikan).
+ */
+export const EVENT_SALJU = "efek-salju-diubah";
+
 /** Pilihan pengunjung mematikan efek (diingat di browser). */
 export function efekDimatikan(key: string): boolean {
   try {

@@ -19,7 +19,7 @@ const props = defineProps<{
   /** Nama efek, mis. "salju" atau "kembang api". */
   nama: string;
   nyala: boolean;
-  /** Urutan dari kanan (0 = paling kanan). */
+  /** Urutan dari kanan (0 = paling kanan, default: tombol efek). */
   tingkat?: number;
   /** Kata kerja label, default "Matikan"/"Nyalakan". */
   kataNyala?: string;
@@ -79,7 +79,7 @@ onBeforeUnmount(() => clearTimeout(timerTutup));
       :class="{ mati: !nyala, terbuka }"
       :aria-pressed="nyala"
       :aria-label="label"
-      :style="{ order: -(tingkat ?? 1) }"
+      :style="{ order: -(tingkat ?? 0) }"
       @pointerenter="onPointerEnter"
       @pointerleave="onPointerLeave"
       @click="onClick"

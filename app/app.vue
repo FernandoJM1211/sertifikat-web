@@ -30,8 +30,8 @@ useHead({
   <MusikLatar />
 
   <!--
-    Kanan bawah, dari kiri ke kanan: DigiBot, tombol efek (salju/kembang
-    api), tombol musik. Tombol efek & musik masuk lewat <Teleport> dari
+    Kanan bawah, dari kanan ke kiri: tombol efek (salju/kembang api),
+    tombol musik, DigiBot. Tombol efek & musik masuk lewat <Teleport> dari
     TombolEfek; urutan diatur dengan CSS order.
   -->
   <div id="kontrol-efek" class="kontrol-efek">

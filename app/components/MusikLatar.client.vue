@@ -12,6 +12,8 @@
     pertama di halaman.
   - Saat halaman dimuat ulang di tab yang sama, musik melanjutkan dari
     posisi terakhir.
+  - Ikut tombol salju: salju dimatikan -> musik ikut berhenti; salju
+    dinyalakan lagi -> musik menyala kembali jika sebelumnya menyala.
 
   Selama musik berbunyi, badge kecil di kiri bawah (ikon equalizer)
   menampilkan judul lagu dan pembuatnya sebagai kredit: tulisan muncul saat
@@ -34,6 +36,7 @@ const VOLUME = 0.35;
 const LAMA_FADE = 800; // ms
 const KEY_NYALA = "musik_latar_nyala"; // localStorage: diingat antar-kunjungan
 const KEY_POSISI = "musik_latar_posisi"; // sessionStorage: posisi lagu di tab ini
+const KEY_MATI_KARENA_SALJU = "musik_latar_mati_karena_salju"; // localStorage
 
 const tersedia = ref(false);
 const nyala = ref(false);
@@ -205,14 +208,36 @@ function simpanPosisi() {
 
 /* ---------- Tombol & siklus hidup ---------- */
 
-function toggle() {
-  nyala.value = !nyala.value;
-  tulis(localStorage, KEY_NYALA, nyala.value ? "1" : null);
+function aturNyala(v: boolean) {
+  nyala.value = v;
+  tulis(localStorage, KEY_NYALA, v ? "1" : null);
 
-  if (nyala.value) putar();
+  if (v) putar();
   else {
     tulis(sessionStorage, KEY_POSISI, null);
     jeda();
+  }
+}
+
+/* Ditekan langsung oleh pengunjung: pilihan ini yang berlaku. */
+function toggle() {
+  tulis(localStorage, KEY_MATI_KARENA_SALJU, null);
+  aturNyala(!nyala.value);
+}
+
+/* Tombol salju ditekan: musik mati/nyala mengikuti. */
+function onSaljuDiubah(e: Event) {
+  if (!tersedia.value) return;
+  const saljuNyala = (e as CustomEvent<boolean>).detail;
+
+  if (!saljuNyala) {
+    if (nyala.value) {
+      tulis(localStorage, KEY_MATI_KARENA_SALJU, "1");
+      aturNyala(false);
+    }
+  } else if (baca(localStorage, KEY_MATI_KARENA_SALJU) === "1") {
+    tulis(localStorage, KEY_MATI_KARENA_SALJU, null);
+    if (!nyala.value) aturNyala(true);
   }
 }
 
@@ -230,6 +255,7 @@ onMounted(() => {
 
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pagehide", simpanPosisi);
+  window.addEventListener(EVENT_SALJU, onSaljuDiubah);
 
   if (baca(localStorage, KEY_NYALA) === "1") {
     nyala.value = true;
@@ -246,6 +272,7 @@ onBeforeUnmount(() => {
   berputar.value = false;
   document.removeEventListener("visibilitychange", onVisibilityChange);
   window.removeEventListener("pagehide", simpanPosisi);
+  window.removeEventListener(EVENT_SALJU, onSaljuDiubah);
 });
 </script>
 
@@ -257,7 +284,7 @@ onBeforeUnmount(() => {
     kata-nyala="Putar"
     kata-mati="Hentikan"
     :nyala="nyala"
-    :tingkat="0"
+    :tingkat="1"
     @toggle="toggle"
   />
 

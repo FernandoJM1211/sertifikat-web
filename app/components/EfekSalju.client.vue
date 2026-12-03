@@ -83,6 +83,9 @@ function buatButir(jumlah: { titik: number; kristal: number }): Butir[] {
 function toggle() {
   nyala.value = !nyala.value;
   simpanPilihanEfek(STORAGE_KEY, nyala.value);
+
+  // Beri tahu musik latar: mati/nyala ikut salju (lihat MusikLatar.client.vue).
+  window.dispatchEvent(new CustomEvent(EVENT_SALJU, { detail: nyala.value }));
 }
 
 function aturTema(salju: boolean) {
