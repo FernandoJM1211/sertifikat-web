@@ -3,12 +3,16 @@
   Tombol DigiBot (chatbot Direktorat) di kanan bawah, paling kiri dari
   deretan tombol (sebelah tombol salju/kembang api).
 
-  - Berupa ikon bulat berlogo DigiBot; saat di-hover tombol melebar dan
-    menampilkan "Tanya DigiBot", lalu menutup 1 detik setelah kursor pergi
-    (sama seperti tombol efek).
-  - Diklik: membuka DigiBot di tab baru. DigiBot tidak bisa ditampilkan di
-    dalam portal (iframe) karena situsnya mengirim X-Frame-Options:
-    SAMEORIGIN dan CSP frame-ancestors 'self'.
+  Ikon robot (sama dengan logo di header DigiBot) dianimasikan dengan CSS
+  agar menarik perhatian:
+  - Diam  : sesekali bergoyang, berkedip, lampu antena berkedip merah.
+  - Hover : tulisan "Klik aku!" muncul, robot bergoyang senang, mata
+            berubah jadi mata senang (^ ^), lampu antena menyala hijau.
+  Tulisan menutup 1 detik setelah kursor pergi (sama seperti tombol efek).
+
+  Diklik: membuka DigiBot di tab baru. DigiBot tidak bisa ditampilkan di
+  dalam portal (iframe) karena situsnya mengirim X-Frame-Options:
+  SAMEORIGIN dan CSP frame-ancestors 'self'.
 */
 const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
 </script>
@@ -22,9 +26,53 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
     aria-label="Tanya DigiBot (chatbot, dibuka di tab baru)"
   >
     <span class="ikon" aria-hidden="true">
-      <img src="/images/digibot-kepala.svg" alt="" width="22" height="23" />
+      <svg
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="url(#digibot-gradasi)"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <defs>
+          <linearGradient
+            id="digibot-gradasi"
+            x1="4"
+            y1="3"
+            x2="28"
+            y2="27"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0" stop-color="#cb5eee" />
+            <stop offset="1" stop-color="#4be1ec" />
+          </linearGradient>
+        </defs>
+
+        <g class="bot-kepala">
+          <!-- Antena + lampu -->
+          <path d="M16 9.5V6" />
+          <circle class="bot-lampu" cx="16" cy="4.2" r="1.9" stroke="none" />
+
+          <!-- Kepala & telinga -->
+          <rect x="6" y="9.5" width="20" height="15" rx="5.5" />
+          <path d="M3.5 15.5v4M28.5 15.5v4" />
+
+          <!-- Mata biasa (berkedip) -->
+          <g class="bot-mata">
+            <ellipse cx="12" cy="16.5" rx="1.7" ry="2.1" fill="url(#digibot-gradasi)" stroke="none" />
+            <ellipse cx="20" cy="16.5" rx="1.7" ry="2.1" fill="url(#digibot-gradasi)" stroke="none" />
+          </g>
+
+          <!-- Mata senang ^ ^ (saat hover) -->
+          <path class="bot-mata-senang" d="M10.2 17.4l1.8-2 1.8 2M18.2 17.4l1.8-2 1.8 2" />
+
+          <!-- Mulut: senyum biasa / senyum lebar saat hover -->
+          <path class="bot-mulut" d="M13 21c1.9 1.3 4.1 1.3 6 0" />
+          <path class="bot-mulut-senang" d="M12 20.3c2.4 2.4 5.6 2.4 8 0" />
+        </g>
+      </svg>
     </span>
-    <span class="teks" aria-hidden="true">Tanya DigiBot</span>
+    <span class="teks" aria-hidden="true">Klik aku!</span>
   </a>
 </template>
 
@@ -40,10 +88,10 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
   overflow: hidden;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  color: #0b2e6f;
+  color: #7c3aed;
   text-decoration: none;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #dbe6f5;
@@ -71,10 +119,124 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
   height: 100%;
 }
 
-.ikon img {
+.ikon svg {
   display: block;
-  width: 22px;
-  height: auto;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+
+/* Semua bagian robot berputar/membesar dari titik tengahnya sendiri. */
+.bot-kepala,
+.bot-mata {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- Keadaan diam ---------- */
+
+.bot-kepala {
+  animation: bot-goyang 4s ease-in-out infinite;
+}
+
+.bot-mata {
+  animation: bot-kedip 4.5s infinite;
+}
+
+.bot-lampu {
+  fill: #ef4444;
+  animation: bot-lampu-merah 1.2s ease-in-out infinite;
+}
+
+.bot-mata-senang,
+.bot-mulut-senang {
+  opacity: 0;
+}
+
+/* Sesekali bergoyang, lalu diam */
+@keyframes bot-goyang {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  74% {
+    transform: rotate(-12deg);
+  }
+  78% {
+    transform: rotate(10deg);
+  }
+  82% {
+    transform: rotate(-8deg);
+  }
+  86% {
+    transform: rotate(5deg);
+  }
+  90% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes bot-kedip {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes bot-lampu-merah {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 1.5px #ef4444);
+  }
+  50% {
+    opacity: 0.35;
+    filter: none;
+  }
+}
+
+/* ---------- Saat di-hover: senang! ---------- */
+
+.tombol-digibot:hover .bot-kepala,
+.tombol-digibot:focus-visible .bot-kepala {
+  animation: bot-senang 0.5s ease-in-out infinite;
+}
+
+.tombol-digibot:hover .bot-mata,
+.tombol-digibot:hover .bot-mulut,
+.tombol-digibot:focus-visible .bot-mata,
+.tombol-digibot:focus-visible .bot-mulut {
+  opacity: 0;
+}
+
+.tombol-digibot:hover .bot-mata-senang,
+.tombol-digibot:hover .bot-mulut-senang,
+.tombol-digibot:focus-visible .bot-mata-senang,
+.tombol-digibot:focus-visible .bot-mulut-senang {
+  opacity: 1;
+}
+
+.tombol-digibot:hover .bot-lampu,
+.tombol-digibot:focus-visible .bot-lampu {
+  fill: #22c55e;
+  animation: none;
+  opacity: 1;
+  filter: drop-shadow(0 0 2px #22c55e);
+}
+
+@keyframes bot-senang {
+  0%,
+  100% {
+    transform: rotate(-10deg) translateY(0);
+  }
+  50% {
+    transform: rotate(10deg) translateY(-1.5px);
+  }
 }
 
 /*
@@ -105,8 +267,19 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
     --ukuran: 36px;
   }
 
-  .ikon img {
-    width: 20px;
+  .ikon svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Pengunjung yang memilih "kurangi animasi": robot diam. */
+@media (prefers-reduced-motion: reduce) {
+  .bot-kepala,
+  .bot-mata,
+  .bot-lampu,
+  .tombol-digibot:hover .bot-kepala {
+    animation: none;
   }
 }
 </style>
