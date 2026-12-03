@@ -5,9 +5,9 @@
   - Berupa ikon bulat, berjajar horizontal di pojok kanan bawah
     (wadah #kontrol-efek di app.vue).
   - Saat di-hover (mouse) tombol melebar dan menampilkan tulisan;
-    menutup lagi 1,5 detik setelah kursor pergi.
+    menutup lagi 1 detik setelah kursor pergi.
   - Saat diklik/disentuh, tulisan (yang sudah berganti) tampil sebentar
-    lalu menutup sendiri setelah 1,5 detik.
+    lalu menutup sendiri setelah 1 detik.
   - Saat nonaktif, ikon menjadi abu-abu pudar dan tulisan ikut abu-abu.
 
   Ukuran ditetapkan lengkap di sini karena halaman detail punya gaya umum
@@ -28,7 +28,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [] }>();
 
-const TUTUP_SETELAH = 1500; // ms
+const TUTUP_SETELAH = 1000; // ms
 
 const label = computed(
   () =>
