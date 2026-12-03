@@ -4,10 +4,6 @@
   Mengenalkan DigiBot sebagai langkah pertama (cepat, 24 jam), lalu
   WhatsApp panitia jika kendala belum teratasi.
 */
-defineProps<{
-  /** Pakai teks pendek (dipakai di tab Sertifikat). */
-  singkat?: boolean;
-}>();
 
 const WHATSAPP_URL = "https://wa.me/6287782214464";
 </script>
@@ -16,13 +12,7 @@ const WHATSAPP_URL = "https://wa.me/6287782214464";
   <div class="hotline-card">
     <h3>📞 Butuh Bantuan?</h3>
 
-    <p v-if="singkat">
-      Tanyakan dulu ke <strong class="nama-digibot">DigiBot</strong>, asisten
-      virtual kami yang siap menjawab 24 jam tanpa antre. Jika kendala belum
-      teratasi, silakan hubungi Panitia melalui WhatsApp.
-    </p>
-
-    <p v-else>
+    <p>
       Punya pertanyaan? Tanyakan dulu ke
       <strong class="nama-digibot">DigiBot</strong>, asisten virtual Direktorat
       Teknologi dan Digitalisasi Pembelajaran yang siap menjawab 24 jam, tanpa

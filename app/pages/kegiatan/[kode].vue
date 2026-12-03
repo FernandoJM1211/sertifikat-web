@@ -459,7 +459,7 @@ function warnaKegiatan(namaKegiatan: string) {
             hubungi panitia.
           </div>
 
-          <HotlineCard singkat />
+          <HotlineCard />
         </section>
 
         <!-- ==========================================
