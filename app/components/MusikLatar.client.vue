@@ -13,8 +13,10 @@
   - Saat halaman dimuat ulang di tab yang sama, musik melanjutkan dari
     posisi terakhir.
 
-  Selama musik berbunyi, badge kecil di kiri bawah menampilkan judul lagu
-  dan pembuatnya sebagai kredit.
+  Selama musik berbunyi, badge kecil di kiri bawah (ikon equalizer)
+  menampilkan judul lagu dan pembuatnya sebagai kredit: tulisan muncul saat
+  musik mulai, lalu menutup 1 detik kemudian. Hover/sentuh ikonnya untuk
+  menampilkan kredit lagi.
 
   Musik: "Snow is Coming" oleh geoffharvey (Pixabay Content License,
   bebas dipakai tanpa wajib mencantumkan kredit).
@@ -37,6 +39,50 @@ const tersedia = ref(false);
 const nyala = ref(false);
 /** Musik benar-benar sedang berbunyi (bukan sekadar tombol aktif). */
 const berputar = ref(false);
+
+/* ---------- Badge kredit ---------- */
+
+const KREDIT_TUTUP_SETELAH = 1000; // ms, sama dengan tombol efek
+const kreditTerbuka = ref(false);
+let timerKredit: ReturnType<typeof setTimeout> | undefined;
+let hoverKredit = false;
+
+function bukaKredit(tutupOtomatis = true) {
+  clearTimeout(timerKredit);
+  kreditTerbuka.value = true;
+  if (tutupOtomatis) tutupKreditNanti();
+}
+
+function tutupKreditNanti() {
+  clearTimeout(timerKredit);
+  timerKredit = setTimeout(
+    () => (kreditTerbuka.value = false),
+    KREDIT_TUTUP_SETELAH,
+  );
+}
+
+function onKreditEnter(e: PointerEvent) {
+  if (e.pointerType !== "mouse") return;
+  hoverKredit = true;
+  bukaKredit(false);
+}
+
+function onKreditLeave(e: PointerEvent) {
+  if (e.pointerType !== "mouse") return;
+  hoverKredit = false;
+  tutupKreditNanti();
+}
+
+function onKreditClick() {
+  bukaKredit(!hoverKredit);
+}
+
+// Musik mulai berbunyi: tampilkan kredit sebentar (setelah badge muncul).
+watch(berputar, (v) => {
+  clearTimeout(timerKredit);
+  kreditTerbuka.value = false;
+  if (v) timerKredit = setTimeout(() => bukaKredit(), 200);
+});
 
 let audio: HTMLAudioElement | null = null;
 let fadeTimer: ReturnType<typeof setInterval> | undefined;
@@ -193,6 +239,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearInterval(fadeTimer);
+  clearTimeout(timerKredit);
   berhentiMenunggu();
   audio?.pause();
   audio = null;
@@ -219,8 +266,12 @@ onBeforeUnmount(() => {
     <div
       v-if="berputar"
       class="badge-musik"
+      :class="{ terbuka: kreditTerbuka }"
       :aria-label="`Sedang diputar: ${KREDIT.judul} oleh ${KREDIT.pembuat} (${KREDIT.sumber})`"
       role="note"
+      @pointerenter="onKreditEnter"
+      @pointerleave="onKreditLeave"
+      @click="onKreditClick"
     >
       <span class="equalizer" aria-hidden="true">
         <i></i><i></i><i></i>
@@ -255,7 +306,7 @@ onBeforeUnmount(() => {
   border: 1px solid #dbe6f5;
   border-radius: 999px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
-  pointer-events: none;
+  cursor: default;
 }
 
 /* Ikon equalizer bergerak = penanda musik sedang berbunyi */
@@ -296,29 +347,27 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Tulisan melebar seperti tombol efek saat di-hover */
+/* Tulisan tersembunyi; melebar seperti tombol efek saat .terbuka */
 .teks {
+  max-width: 0;
+  padding-right: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  opacity: 0;
+  transition:
+    max-width 0.3s ease,
+    padding 0.3s ease,
+    opacity 0.2s ease;
+}
+
+.badge-musik.terbuka .teks {
+  max-width: 320px;
   padding-right: 14px;
-  animation: melebar 0.45s ease 0.15s both;
+  opacity: 1;
 }
 
 .sumber {
   color: #64748b;
-}
-
-@keyframes melebar {
-  from {
-    max-width: 0;
-    padding-right: 0;
-    opacity: 0;
-  }
-  to {
-    max-width: 320px;
-    padding-right: 14px;
-    opacity: 1;
-  }
 }
 
 /* Muncul/hilang: memudar sambil sedikit naik */
@@ -351,8 +400,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .equalizer i,
-  .teks {
+  .equalizer i {
     animation: none;
   }
 }
