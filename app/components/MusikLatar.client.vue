@@ -261,7 +261,8 @@ onBeforeUnmount(() => {
     @toggle="toggle"
   />
 
-  <!-- Badge "sedang diputar" + kredit lagu (kiri bawah) -->
+  <!-- Badge "sedang diputar" + kredit lagu (kiri bawah, di sebelah Digibot) -->
+  <Teleport to="#kontrol-kiri">
   <Transition name="badge-musik">
     <div
       v-if="berputar"
@@ -282,6 +283,7 @@ onBeforeUnmount(() => {
       </span>
     </div>
   </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -289,10 +291,6 @@ onBeforeUnmount(() => {
 .badge-musik {
   --ukuran: 40px;
 
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 9001; /* sejajar tombol efek, di bawah popup SKM (9999) */
   display: flex;
   align-items: center;
   height: var(--ukuran);
@@ -307,6 +305,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
   cursor: default;
+  pointer-events: auto;
 }
 
 /* Ikon equalizer bergerak = penanda musik sedang berbunyi */
@@ -388,8 +387,6 @@ onBeforeUnmount(() => {
   .badge-musik {
     --ukuran: 36px;
 
-    left: 12px;
-    bottom: 12px;
     max-width: calc(100vw - 120px);
     font-size: 12px;
   }

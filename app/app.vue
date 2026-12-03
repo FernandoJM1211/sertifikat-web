@@ -31,13 +31,18 @@ useHead({
 
   <!-- Wadah tombol efek & musik (diisi lewat <Teleport> dari TombolEfek) -->
   <div id="kontrol-efek" class="kontrol-efek"></div>
+
+  <!-- Kiri bawah: Digibot, lalu badge musik (lewat <Teleport>) -->
+  <div id="kontrol-kiri" class="kontrol-kiri">
+    <TombolDigibot />
+  </div>
 </template>
 
 <style>
-/* Tombol efek & musik berjajar horizontal di pojok kanan bawah. */
-.kontrol-efek {
+/* Tombol efek & musik (kanan bawah) dan Digibot + badge musik (kiri bawah). */
+.kontrol-efek,
+.kontrol-kiri {
   position: fixed;
-  right: 20px;
   bottom: 20px;
   z-index: 9001; /* di atas efek (9000), di bawah popup SKM (9999) */
   display: flex;
@@ -46,10 +51,26 @@ useHead({
   pointer-events: none; /* hanya tombolnya yang bisa diklik */
 }
 
+.kontrol-efek {
+  right: 20px;
+}
+
+.kontrol-kiri {
+  left: 20px;
+}
+
 @media (max-width: 768px) {
+  .kontrol-efek,
+  .kontrol-kiri {
+    bottom: 12px;
+  }
+
   .kontrol-efek {
     right: 12px;
-    bottom: 12px;
+  }
+
+  .kontrol-kiri {
+    left: 12px;
   }
 }
 
