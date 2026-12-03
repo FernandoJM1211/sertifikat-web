@@ -28,9 +28,31 @@ useHead({
   <EfekSalju />
   <EfekKembangApi />
   <MusikLatar />
+
+  <!-- Wadah tombol efek & musik (diisi lewat <Teleport> dari TombolEfek) -->
+  <div id="kontrol-efek" class="kontrol-efek"></div>
 </template>
 
 <style>
+/* Tombol efek & musik berjajar horizontal di pojok kanan bawah. */
+.kontrol-efek {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9001; /* di atas efek (9000), di bawah popup SKM (9999) */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none; /* hanya tombolnya yang bisa diklik */
+}
+
+@media (max-width: 768px) {
+  .kontrol-efek {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
 .halaman-enter-active,
 .halaman-leave-active {
   transition: opacity 0.18s ease;

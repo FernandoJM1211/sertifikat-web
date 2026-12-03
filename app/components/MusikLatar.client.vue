@@ -16,9 +16,9 @@
 
 /*
   PERIODE TAMPIL tombol musik (format "BB-TT", WIB). null = selalu tersedia.
-  Contoh hanya Desember–Januari: { mulai: "12-01", selesai: "01-31" }
+  Lagu bertema salju, jadi hanya bulan Desember.
 */
-const PERIODE_AKTIF: PeriodeEfek | null = null;
+const PERIODE_AKTIF: PeriodeEfek | null = { mulai: "12-01", selesai: "12-31" };
 
 const SUMBER = "/audio/geoffharvey-snow-is-coming-427915.mp3";
 const VOLUME = 0.35;
