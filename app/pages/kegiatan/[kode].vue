@@ -39,7 +39,7 @@ useHead({
 watch(statusFetch, (s) => {
   if ((s === "success" || s === "error") && !kegiatan.value) {
     alert("Data kegiatan tidak ditemukan.");
-    window.location.href = "/";
+    navigateTo("/");
   }
 });
 
@@ -238,10 +238,10 @@ function warnaKegiatan(namaKegiatan: string) {
 
         <div class="nav-spacer"></div>
 
-        <a href="/" class="nav-button nav-back">
+        <NuxtLink to="/" class="nav-button nav-back">
           ⬅️
           <span>Kembali</span>
-        </a>
+        </NuxtLink>
       </div>
     </aside>
 

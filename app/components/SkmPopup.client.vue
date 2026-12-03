@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /*
   Popup Survei Kepuasan Masyarakat (SKM).
-  Muncul 15 detik setelah halaman dibuka, tertutup otomatis setelah 30 detik,
+  Muncul 15 detik setelah halaman dibuka (dihitung ulang setiap pindah
+  halaman, seperti saat perpindahan masih memuat ulang halaman), tertutup otomatis setelah 30 detik,
   dan tidak muncul lagi selama 24 jam setelah tombol survei diklik.
 */
 const POPUP_DELAY = 15 * 1000;
@@ -70,10 +71,17 @@ function klikSurvei() {
   tutupPopup();
 }
 
-onMounted(() => {
-  if (sudahKlikDalam24Jam()) return;
+function jadwalkanPopup() {
+  clearTimeout(showTimer);
+  if (ada.value || sudahKlikDalam24Jam()) return;
   showTimer = setTimeout(tampilkanPopup, POPUP_DELAY);
-});
+}
+
+onMounted(jadwalkanPopup);
+
+// Pindah halaman tanpa muat ulang: hitung ulang jeda 15 detik.
+const route = useRoute();
+watch(() => route.path, jadwalkanPopup);
 
 onBeforeUnmount(() => {
   bersihkanTimer();

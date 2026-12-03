@@ -14,12 +14,18 @@ const props = defineProps<{
   /** Nama efek, mis. "salju" atau "kembang api". */
   nama: string;
   nyala: boolean;
+  /** Urutan dari bawah (0 = paling bawah) agar tombol tidak bertumpuk. */
+  tingkat?: number;
+  /** Kata kerja label, default "Matikan"/"Nyalakan". */
+  kataNyala?: string;
+  kataMati?: string;
 }>();
 
 defineEmits<{ toggle: [] }>();
 
 const label = computed(
-  () => `${props.nyala ? "Matikan" : "Nyalakan"} ${props.nama}`,
+  () =>
+    `${props.nyala ? props.kataMati || "Matikan" : props.kataNyala || "Nyalakan"} ${props.nama}`,
 );
 </script>
 
@@ -31,6 +37,7 @@ const label = computed(
     :aria-pressed="nyala"
     :aria-label="label"
     :title="label"
+    :style="{ '--tingkat': tingkat ?? 1 }"
     @click="$emit('toggle')"
   >
     <span class="ikon" aria-hidden="true">{{ ikon }}</span>
@@ -42,7 +49,7 @@ const label = computed(
 .efek-toggle {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(20px + var(--tingkat, 1) * 46px);
   z-index: 9001;
   display: flex;
   align-items: center;
@@ -99,7 +106,7 @@ const label = computed(
 @media (max-width: 768px) {
   .efek-toggle {
     right: 12px;
-    bottom: 12px;
+    bottom: calc(12px + var(--tingkat, 1) * 44px);
     justify-content: center;
     width: 36px;
     height: 36px;

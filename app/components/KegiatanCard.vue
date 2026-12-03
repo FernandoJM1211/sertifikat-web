@@ -9,11 +9,12 @@ defineProps<{
 
 <template>
   <!--
-    Sengaja memakai <a> biasa (bukan <NuxtLink>): halaman detail memakai
-    stylesheet berbeda, sehingga perpindahan halaman dilakukan dengan reload penuh.
+    <NuxtLink>: pindah halaman tanpa muat ulang, sehingga musik latar tetap
+    berlanjut. Pergantian stylesheet antarhalaman ditutupi transisi halaman
+    (lihat app.vue).
   -->
-  <a
-    :href="`/kegiatan/${encodeURIComponent(item.kode)}`"
+  <NuxtLink
+    :to="`/kegiatan/${encodeURIComponent(item.kode)}`"
     class="kegiatan-card fade-in"
   >
     <div class="card-image">
@@ -37,5 +38,5 @@ defineProps<{
 
       <h3>{{ item.nama }}</h3>
     </div>
-  </a>
+  </NuxtLink>
 </template>
