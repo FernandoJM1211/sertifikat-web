@@ -13,6 +13,9 @@
   - Saat halaman dimuat ulang di tab yang sama, musik melanjutkan dari
     posisi terakhir.
 
+  Selama musik berbunyi, badge kecil di kiri bawah menampilkan judul lagu
+  dan pembuatnya sebagai kredit.
+
   Musik: "Snow is Coming" oleh geoffharvey (Pixabay Content License,
   bebas dipakai tanpa wajib mencantumkan kredit).
 */
@@ -24,6 +27,7 @@
 const PERIODE_AKTIF: PeriodeEfek | null = { mulai: "12-01", selesai: "12-31" };
 
 const SUMBER = "/audio/geoffharvey-snow-is-coming-427915.mp3";
+const KREDIT = { judul: "Snow is Coming", pembuat: "geoffharvey", sumber: "Pixabay" };
 const VOLUME = 0.35;
 const LAMA_FADE = 800; // ms
 const KEY_NYALA = "musik_latar_nyala"; // localStorage: diingat antar-kunjungan
@@ -31,6 +35,8 @@ const KEY_POSISI = "musik_latar_posisi"; // sessionStorage: posisi lagu di tab i
 
 const tersedia = ref(false);
 const nyala = ref(false);
+/** Musik benar-benar sedang berbunyi (bukan sekadar tombol aktif). */
+const berputar = ref(false);
 
 let audio: HTMLAudioElement | null = null;
 let fadeTimer: ReturnType<typeof setInterval> | undefined;
@@ -61,6 +67,8 @@ function siapkanAudio() {
   audio = new Audio(SUMBER);
   audio.loop = true;
   audio.preload = "auto";
+  audio.addEventListener("playing", () => (berputar.value = true));
+  audio.addEventListener("pause", () => (berputar.value = false));
 
   // Lanjutkan dari posisi terakhir jika halaman dimuat ulang di tab ini.
   const posisi = Number(baca(sessionStorage, KEY_POSISI));
@@ -188,6 +196,7 @@ onBeforeUnmount(() => {
   berhentiMenunggu();
   audio?.pause();
   audio = null;
+  berputar.value = false;
   document.removeEventListener("visibilitychange", onVisibilityChange);
   window.removeEventListener("pagehide", simpanPosisi);
 });
@@ -204,4 +213,147 @@ onBeforeUnmount(() => {
     :tingkat="0"
     @toggle="toggle"
   />
+
+  <!-- Badge "sedang diputar" + kredit lagu (kiri bawah) -->
+  <Transition name="badge-musik">
+    <div
+      v-if="berputar"
+      class="badge-musik"
+      :aria-label="`Sedang diputar: ${KREDIT.judul} oleh ${KREDIT.pembuat} (${KREDIT.sumber})`"
+      role="note"
+    >
+      <span class="equalizer" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="teks" aria-hidden="true">
+        <strong>{{ KREDIT.judul }}</strong> · {{ KREDIT.pembuat }}
+        <span class="sumber">· {{ KREDIT.sumber }}</span>
+      </span>
+    </div>
+  </Transition>
 </template>
+
+<style scoped>
+/* Bentuk & ukuran mengikuti tombol efek (TombolEfek.vue). */
+.badge-musik {
+  --ukuran: 40px;
+
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 9001; /* sejajar tombol efek, di bawah popup SKM (9999) */
+  display: flex;
+  align-items: center;
+  height: var(--ukuran);
+  max-width: calc(100vw - 140px);
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #0b2e6f;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #dbe6f5;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  pointer-events: none;
+}
+
+/* Ikon equalizer bergerak = penanda musik sedang berbunyi */
+.equalizer {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(var(--ukuran) - 2px);
+  height: 14px;
+}
+
+.equalizer i {
+  width: 3px;
+  height: 100%;
+  background: #2563eb;
+  border-radius: 2px;
+  transform-origin: bottom;
+  animation: equalizer 0.9s ease-in-out infinite;
+}
+
+.equalizer i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.equalizer i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@keyframes equalizer {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Tulisan melebar seperti tombol efek saat di-hover */
+.teks {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 14px;
+  animation: melebar 0.45s ease 0.15s both;
+}
+
+.sumber {
+  color: #64748b;
+}
+
+@keyframes melebar {
+  from {
+    max-width: 0;
+    padding-right: 0;
+    opacity: 0;
+  }
+  to {
+    max-width: 320px;
+    padding-right: 14px;
+    opacity: 1;
+  }
+}
+
+/* Muncul/hilang: memudar sambil sedikit naik */
+.badge-musik-enter-active,
+.badge-musik-leave-active {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.badge-musik-enter-from,
+.badge-musik-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@media (max-width: 768px) {
+  .badge-musik {
+    --ukuran: 36px;
+
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 120px);
+    font-size: 12px;
+  }
+
+  .sumber {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .equalizer i,
+  .teks {
+    animation: none;
+  }
+}
+</style>
