@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
     @toggle="toggle"
   />
 
-  <!-- Badge "sedang diputar" + kredit lagu (kiri bawah, di sebelah Digibot) -->
+  <!-- Badge "sedang diputar" + kredit lagu (kiri bawah) -->
   <Teleport to="#kontrol-kiri">
   <Transition name="badge-musik">
     <div

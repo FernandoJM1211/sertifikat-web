@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /*
-  Tombol DigiBot (chatbot Direktorat) di kiri bawah.
+  Tombol DigiBot (chatbot Direktorat) di kanan bawah, paling kiri dari
+  deretan tombol (sebelah tombol salju/kembang api).
 
   - Berupa ikon bulat berlogo DigiBot; saat di-hover tombol melebar dan
     menampilkan "Tanya DigiBot", lalu menutup 1 detik setelah kursor pergi
@@ -21,7 +22,7 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
     aria-label="Tanya DigiBot (chatbot, dibuka di tab baru)"
   >
     <span class="ikon" aria-hidden="true">
-      <img src="/images/digibot.svg" alt="" width="26" height="26" />
+      <img src="/images/digibot-kepala.svg" alt="" width="22" height="23" />
     </span>
     <span class="teks" aria-hidden="true">Tanya DigiBot</span>
   </a>
@@ -32,6 +33,7 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
 .tombol-digibot {
   --ukuran: 40px;
 
+  order: -2; /* paling kiri di #kontrol-efek */
   display: flex;
   align-items: center;
   height: var(--ukuran);
@@ -71,8 +73,8 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
 
 .ikon img {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: auto;
 }
 
 /*
@@ -104,8 +106,7 @@ const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
   }
 
   .ikon img {
-    width: 24px;
-    height: 24px;
+    width: 20px;
   }
 }
 </style>

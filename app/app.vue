@@ -29,17 +29,21 @@ useHead({
   <EfekKembangApi />
   <MusikLatar />
 
-  <!-- Wadah tombol efek & musik (diisi lewat <Teleport> dari TombolEfek) -->
-  <div id="kontrol-efek" class="kontrol-efek"></div>
-
-  <!-- Kiri bawah: Digibot, lalu badge musik (lewat <Teleport>) -->
-  <div id="kontrol-kiri" class="kontrol-kiri">
+  <!--
+    Kanan bawah, dari kiri ke kanan: DigiBot, tombol efek (salju/kembang
+    api), tombol musik. Tombol efek & musik masuk lewat <Teleport> dari
+    TombolEfek; urutan diatur dengan CSS order.
+  -->
+  <div id="kontrol-efek" class="kontrol-efek">
     <TombolDigibot />
   </div>
+
+  <!-- Kiri bawah: badge kredit musik (lewat <Teleport> dari MusikLatar) -->
+  <div id="kontrol-kiri" class="kontrol-kiri"></div>
 </template>
 
 <style>
-/* Tombol efek & musik (kanan bawah) dan Digibot + badge musik (kiri bawah). */
+/* Tombol DigiBot, efek & musik (kanan bawah) dan badge musik (kiri bawah). */
 .kontrol-efek,
 .kontrol-kiri {
   position: fixed;
