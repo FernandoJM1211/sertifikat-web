@@ -367,3 +367,8 @@ html.tema-malam .icon-circle {
   background: rgba(94, 200, 255, 0.15);
   color: #7dd3fc;
 }
+
+/* Nama "DigiBot" di kartu bantuan: ungu muda agar terbaca di latar gelap. */
+html.tema-malam .nama-digibot {
+  color: #d8b4fe;
+}

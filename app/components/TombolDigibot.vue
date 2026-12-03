@@ -14,7 +14,7 @@
   dalam portal (iframe) karena situsnya mengirim X-Frame-Options:
   SAMEORIGIN dan CSP frame-ancestors 'self'.
 */
-const DIGIBOT_URL = "https://digibot-tekdijar.vercel.app/";
+// DIGIBOT_URL: app/utils/digibot.ts
 </script>
 
 <template>
