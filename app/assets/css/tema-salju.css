@@ -23,6 +23,8 @@
   Waktu aktif juga dipasang di <html data-waktu="..."> untuk penyesuaian teks.
 */
 html.tema-salju body {
+  /* acuan tinggi langit (lihat .langit-salju) */
+  position: relative;
   background: #f8fbff;
 }
 
@@ -36,7 +38,11 @@ html.tema-salju .page-header {
   left: 0;
   z-index: -1;
   width: 100%;
-  height: 1100px;
+  /*
+    Paling tinggi 1100px, tapi tidak melebihi tinggi halaman: halaman
+    berisi pendek (mis. tab Presensi) tidak boleh jadi bisa digulir lebih jauh.
+  */
+  height: min(1100px, 100%);
   overflow: hidden;
   pointer-events: none;
 }
