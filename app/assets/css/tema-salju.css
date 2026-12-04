@@ -144,35 +144,23 @@ html.tema-salju body::after {
 }
 
 /*
-  Judul di langit biru: huruf putih dengan garis tepi biru tua tipis
-  (bayangan tajam ke 8 arah) agar bentuk huruf tegas, lalu pendar lampu
-  kuning hangat di luarnya. Bayangan pertama digambar paling atas.
+  Judul di langit biru: putih dengan pendar kuning hangat,
+  seperti tulisan lampu yang menyala di malam bersalju.
 */
 html.tema-salju .header-title h1 {
   color: #ffffff;
   text-shadow:
-    1.5px 0 0 #123d99,
-    -1.5px 0 0 #123d99,
-    0 1.5px 0 #123d99,
-    0 -1.5px 0 #123d99,
-    1px 1px 0 #123d99,
-    -1px 1px 0 #123d99,
-    1px -1px 0 #123d99,
-    -1px -1px 0 #123d99,
-    0 0 8px rgba(255, 215, 110, 0.95),
-    0 0 16px rgba(255, 190, 60, 0.7),
-    0 0 28px rgba(255, 170, 40, 0.4);
+    0 0 2px rgba(255, 236, 170, 0.95),
+    0 0 10px rgba(255, 200, 80, 0.75),
+    0 0 22px rgba(255, 170, 40, 0.45),
+    0 1px 2px rgba(15, 40, 90, 0.35);
 }
 
 html.tema-salju .header-title p {
-  color: #ffffff;
+  color: #fff8e6;
   text-shadow:
-    1px 0 0 #123d99,
-    -1px 0 0 #123d99,
-    0 1px 0 #123d99,
-    0 -1px 0 #123d99,
-    0 0 8px rgba(255, 210, 100, 0.75),
-    0 0 14px rgba(255, 190, 60, 0.4);
+    0 0 8px rgba(255, 200, 80, 0.55),
+    0 1px 2px rgba(15, 40, 90, 0.35);
 }
 
 /* Kartu putih menjadi kaca es (sedikit tembus pandang + blur). */
