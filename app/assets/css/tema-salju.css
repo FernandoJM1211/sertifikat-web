@@ -3,7 +3,7 @@
   (kelas "tema-salju" dipasang pada <html> oleh EfekSalju.client.vue).
 
   1. (Dihapus: pendar biru di judul diganti teks polos agar tajam.)
-  2. Salju menumpuk (+ ornamen holly/lonceng di kedua ujungnya) di tepi atas kotak logo, kartu "Portal Kegiatan",
+  2. Salju menumpuk (+ holly & lonceng di ujung salju kartu Portal Kegiatan) di tepi atas kotak logo, kartu "Portal Kegiatan",
      kartu-kartu kegiatan, dan kartu utama tiap tab di halaman detail
      (flyer, kotak sertifikat/presensi/siaran, kartu file).
   3. Pinggiran kartu biru es.
@@ -294,7 +294,7 @@ html.tema-salju .files-grid > .file-card {
   - "tetesan" bulat berbeda ukuran di bawah agar tepinya tidak kaku.
   background-repeat "round" menyesuaikan lebar gelombang agar tidak ada
   gundukan yang terpotong di ujung, dan mask membuat kedua ujungnya
-  membulat mulus.
+  menipis & memudar halus (--ujung = panjang bagian yang memudar).
 */
 html.tema-salju .hero::after,
 html.tema-salju .header-logo::after,
@@ -303,14 +303,14 @@ html.tema-salju .kegiatan-card::after,
 html.tema-salju .flyer-card::after,
 html.tema-salju .tab-content > .search-card::after,
 html.tema-salju .files-grid > .file-card::after {
-  --ujung: 12px;
+  --ujung: 30px;
 
   content: "";
   position: absolute;
   z-index: 2;
   top: -7px;
-  left: 16px;
-  right: 16px;
+  left: 8px;
+  right: 8px;
   height: 22px;
   pointer-events: none;
   background:
@@ -324,46 +324,38 @@ html.tema-salju .files-grid > .file-card::after {
     radial-gradient(circle at 50% 0, #f4f8ff 4px, transparent 4.5px) 0 13px /
       23px 6px round no-repeat;
   filter: drop-shadow(0 1px 1.5px rgba(96, 165, 250, 0.55));
-  -webkit-mask:
-    linear-gradient(#000, #000) center / calc(100% - 2 * var(--ujung) + 2px)
-      100% no-repeat,
-    radial-gradient(farthest-side at 100% 55%, #000 96%, transparent) left /
-      var(--ujung) 100% no-repeat,
-    radial-gradient(farthest-side at 0 55%, #000 96%, transparent) right /
-      var(--ujung) 100% no-repeat;
-  mask:
-    linear-gradient(#000, #000) center / calc(100% - 2 * var(--ujung) + 2px)
-      100% no-repeat,
-    radial-gradient(farthest-side at 100% 55%, #000 96%, transparent) left /
-      var(--ujung) 100% no-repeat,
-    radial-gradient(farthest-side at 0 55%, #000 96%, transparent) right /
-      var(--ujung) 100% no-repeat;
+  --pudar: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 0, 0, 0.6) calc(var(--ujung) * 0.45),
+    #000 var(--ujung),
+    #000 calc(100% - var(--ujung)),
+    rgba(0, 0, 0, 0.6) calc(100% - var(--ujung) * 0.45),
+    transparent
+  );
+  -webkit-mask: var(--pudar);
+  mask: var(--pudar);
 }
 
 /* Kotak logo kecil: tumpukan lebih tipis. */
 html.tema-salju .header-logo::after,
 html.tema-salju .logo-container::after {
-  left: 10px;
-  right: 10px;
+  --ujung: 18px;
+  left: 6px;
+  right: 6px;
   top: -6px;
 }
 
 /*
-  Ornamen di kedua ujung tumpukan salju (kiri & kanan atas), menutup
-  ujung salju agar rapi:
-  - kartu "Portal Kegiatan": daun holly + buah merah + lonceng
-  - kotak logo: daun holly + buah merah
-  - kartu kegiatan & kartu utama di halaman detail: lonceng berpita
+  Ornamen daun holly + buah merah + lonceng di kedua ujung tumpukan salju
+  kartu "Portal Kegiatan".
   Gambar di public/images/musim/ornamen-<nama>-kiri|kanan.svg
   (kanan = cermin kiri). --ox/--oy = letak sudut kartu pada gambar,
   --ow/--oh = ukuran tampil gambar.
+  Cadangan (sedang tidak dipakai): ornamen-holly (kotak logo, 60x48,
+  sudut 14/17) dan ornamen-lonceng (kartu, 50x50, sudut 10/16).
 */
-html.tema-salju .hero::before,
-html.tema-salju .header-logo::before,
-html.tema-salju .kegiatan-card::before,
-html.tema-salju .flyer-card::before,
-html.tema-salju .tab-content > .search-card::before,
-html.tema-salju .files-grid > .file-card::before {
+html.tema-salju .hero::before {
   content: "";
   position: absolute;
   z-index: 3;
@@ -376,36 +368,12 @@ html.tema-salju .files-grid > .file-card::before {
     var(--gambar-kiri) left top / var(--ow) var(--oh) no-repeat,
     var(--gambar-kanan) right top / var(--ow) var(--oh) no-repeat;
   filter: drop-shadow(0 2px 2px rgba(15, 40, 90, 0.25));
-}
-
-html.tema-salju .hero::before {
   --gambar-kiri: url("/images/musim/ornamen-holly-lonceng-kiri.svg");
   --gambar-kanan: url("/images/musim/ornamen-holly-lonceng-kanan.svg");
   --ow: 130px;
   --oh: 100px;
   --ox: 24px;
   --oy: 36px;
-}
-
-html.tema-salju .header-logo::before {
-  --gambar-kiri: url("/images/musim/ornamen-holly-kiri.svg");
-  --gambar-kanan: url("/images/musim/ornamen-holly-kanan.svg");
-  --ow: 60px;
-  --oh: 48px;
-  --ox: 14px;
-  --oy: 17px;
-}
-
-html.tema-salju .kegiatan-card::before,
-html.tema-salju .flyer-card::before,
-html.tema-salju .tab-content > .search-card::before,
-html.tema-salju .files-grid > .file-card::before {
-  --gambar-kiri: url("/images/musim/ornamen-lonceng-kiri.svg");
-  --gambar-kanan: url("/images/musim/ornamen-lonceng-kanan.svg");
-  --ow: 50px;
-  --oh: 50px;
-  --ox: 10px;
-  --oy: 16px;
 }
 
 /* Ornamen tidak boleh membuat halaman bisa digeser ke samping. */
@@ -419,16 +387,6 @@ html.tema-salju .page-header {
     --oh: 75px;
     --ox: 18px;
     --oy: 27px;
-  }
-
-  html.tema-salju .kegiatan-card::before,
-  html.tema-salju .flyer-card::before,
-  html.tema-salju .tab-content > .search-card::before,
-  html.tema-salju .files-grid > .file-card::before {
-    --ow: 42px;
-    --oh: 42px;
-    --ox: 8.4px;
-    --oy: 13.4px;
   }
 }
 
