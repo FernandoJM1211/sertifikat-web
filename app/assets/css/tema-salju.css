@@ -3,7 +3,7 @@
   (kelas "tema-salju" dipasang pada <html> oleh EfekSalju.client.vue).
 
   1. (Dihapus: pendar biru di judul diganti teks polos agar tajam.)
-  2. Salju menumpuk (+ ranting pinus di sudut kartu Portal Kegiatan) di tepi atas kotak logo, kartu "Portal Kegiatan",
+  2. Salju menumpuk (+ daun holly & lonceng di sudut kartu Portal Kegiatan) di tepi atas kotak logo, kartu "Portal Kegiatan",
      kartu-kartu kegiatan, dan kartu utama tiap tab di halaman detail
      (flyer, kotak sertifikat/presensi/siaran, kartu file).
   3. Pinggiran kartu biru es.
@@ -349,27 +349,25 @@ html.tema-salju .logo-container::after {
 }
 
 /*
-  Ranting pinus bersalju + buah cemara di sudut kiri & kanan atas kartu
-  "Portal Kegiatan", menutup ujung tumpukan salju. Sengaja bernuansa
-  musim dingin (alam), bukan simbol hari raya tertentu.
-  Gambar: public/images/musim/ornamen-pinus-kiri|kanan.svg (kanan = cermin).
-  Sudut kartu berada di titik (26, 30) pada gambar 160 x 100 (tampil 1,25x
-  di layar lebar, 0,69x di HP).
+  Daun holly bersalju + buah merah + lonceng kecil di sudut kiri & kanan
+  atas kartu "Portal Kegiatan", menutup ujung tumpukan salju.
+  Gambar: public/images/musim/ornamen-holly-kiri|kanan.svg (kanan = cermin).
+  Sudut kartu berada di titik (30, 34) pada gambar 120 x 90.
+  Alternatif (ranting pinus + buah cemara, lebih netral):
+  ornamen-pinus-kiri|kanan.svg, gambar 160 x 100 dengan sudut kartu di (26, 30).
 */
 html.tema-salju .hero::before {
   content: "";
   position: absolute;
   z-index: 3;
-  top: -38px;
-  left: -33px;
-  right: -33px;
-  height: 125px;
+  top: -34px;
+  left: -30px;
+  right: -30px;
+  height: 90px;
   pointer-events: none;
   background:
-    url("/images/musim/ornamen-pinus-kiri.svg") left top / 200px 125px
-      no-repeat,
-    url("/images/musim/ornamen-pinus-kanan.svg") right top / 200px 125px
-      no-repeat;
+    url("/images/musim/ornamen-holly-kiri.svg") left top / 120px 90px no-repeat,
+    url("/images/musim/ornamen-holly-kanan.svg") right top / 120px 90px no-repeat;
   filter: drop-shadow(0 2px 2px rgba(15, 40, 90, 0.25));
 }
 
@@ -380,11 +378,11 @@ html.tema-salju .page-header {
 
 @media (max-width: 768px) {
   html.tema-salju .hero::before {
-    top: -21px;
-    left: -18px;
-    right: -18px;
-    height: 69px;
-    background-size: 110px 69px;
+    top: -26px;
+    left: -22px;
+    right: -22px;
+    height: 68px;
+    background-size: 90px 68px;
   }
 }
 
