@@ -2,12 +2,12 @@
   TEMA SALJU — aktif selama efek salju menyala
   (kelas "tema-salju" dipasang pada <html> oleh EfekSalju.client.vue).
 
-  1. Pendar es tipis di heading biru tua.
+  1. Pendar es tipis di judul yang berada langsung di langit.
   2. Salju menumpuk di tepi atas kotak logo, kartu "Portal Kegiatan",
      kartu-kartu kegiatan, dan kartu utama tiap tab di halaman detail
      (flyer, kotak sertifikat/presensi/siaran, kartu file).
   3. Pinggiran kartu biru es.
-  4. Latar langit biru berbintang di atas, memudar ke putih di bawah.
+  4. Langit berganti pagi/siang/sore/malam, memudar ke putih di bawah.
 */
 
 /* ---------- 4. Langit salju (berganti pagi/siang/sore/malam) ---------- */
@@ -275,17 +275,12 @@ html.tema-salju .kegiatan-search-empty {
 
 /* ---------- 1. Pendar es di heading ---------- */
 
-html.tema-salju .hero h2,
-html.tema-salju .section-header h2,
-html.tema-salju .card-content h3,
-html.tema-salju .empty-state h3,
-html.tema-salju .search-card h2,
-html.tema-salju .hasil-info,
-html.tema-salju .info-side-card h2,
-html.tema-salju .desc-card h3,
-html.tema-salju .file-card h2,
-html.tema-salju .siaran-card h3,
-html.tema-salju .hotline-card h3 {
+/*
+  Hanya untuk judul yang langsung berada di langit (bukan di dalam kartu),
+  agar terpisah dari latar. Teks di dalam kartu kaca es dibiarkan tajam
+  tanpa pendar.
+*/
+html.tema-salju .section-header h2 {
   text-shadow:
     0 0 1px rgba(255, 255, 255, 0.9),
     0 0 14px rgba(147, 197, 253, 0.65);
