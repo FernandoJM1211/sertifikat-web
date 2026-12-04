@@ -1,4 +1,11 @@
 <script setup lang="ts">
+// Saat animasi zoom flyer berjalan (useTransisiFlyer), transisi memudar
+// dimatikan karena browser sudah menganimasikan pergantian halaman.
+const { berjalan: zoomFlyer } = useTransisiFlyer();
+const transisiHalaman = computed(() =>
+  zoomFlyer.value ? false : { name: "halaman", mode: "out-in" as const },
+);
+
 // Vercel Web Analytics
 useHead({
   link: [
@@ -23,7 +30,7 @@ useHead({
     Transisi memudar saat pindah halaman: beranda dan detail memakai
     stylesheet berbeda, dan transisi ini menutupi saat pergantiannya.
   -->
-  <NuxtPage :transition="{ name: 'halaman', mode: 'out-in' }" />
+  <NuxtPage :transition="transisiHalaman" />
   <SkmPopup />
   <EfekSalju />
   <EfekKembangApi />
@@ -86,5 +93,30 @@ useHead({
 .halaman-enter-from,
 .halaman-leave-to {
   opacity: 0;
+}
+/*
+  Animasi zoom flyer kartu <-> halaman detail (useTransisiFlyer).
+  Flyer meluncur & berubah ukuran; sisa halaman memudar.
+*/
+::view-transition-group(flyer-kegiatan) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+::view-transition-old(flyer-kegiatan),
+::view-transition-new(flyer-kegiatan) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Halaman lama cepat hilang agar tidak tampak bertumpuk dengan yang baru. */
+::view-transition-old(root) {
+  animation-duration: 0.18s;
+}
+
+::view-transition-new(root) {
+  animation-duration: 0.35s;
 }
 </style>

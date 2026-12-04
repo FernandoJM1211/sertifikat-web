@@ -18,7 +18,14 @@ DATA KEGIATAN
 // tampil dengan skeleton selama data kegiatan dimuat.
 const { data, status, error } = useFetch<ApiResponse<KegiatanRingkas[]>>(
   "/api/kegiatan-list",
-  { server: false, lazy: true },
+  {
+    server: false,
+    lazy: true,
+    // Kembali dari halaman detail: pakai daftar yang sudah dimuat agar
+    // kartu langsung tampil (dan animasi flyer bisa kembali ke kartunya).
+    // Muat ulang halaman (refresh) tetap mengambil data terbaru.
+    getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key],
+  },
 );
 
 const loading = computed(

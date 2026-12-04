@@ -27,6 +27,42 @@ const { data: response, status: statusFetch } = useFetch<
 
 const kegiatan = computed(() => response.value?.data);
 
+/*
+  Animasi zoom flyer dari/ke kartu di beranda (useTransisiFlyer).
+  Jika dibuka dari kartu, link flyer dari kartu langsung dipakai agar
+  flyer tampil sebelum data detail selesai dimuat.
+*/
+const transisi = useTransisiFlyer();
+const flyerSementara = computed(() =>
+  transisi.kode.value === kode ? transisi.flyer.value : "",
+);
+
+function kembali(e: MouseEvent) {
+  if (!klikBiasa(e)) return;
+  e.preventDefault();
+
+  // Animasi hanya jika flyer sedang terlihat (tab Informasi).
+  if (tabAktif.value !== "info" || !flyer.termuat) {
+    navigateTo("/");
+    return;
+  }
+
+  const kartu = `.kegiatan-card[data-kode="${CSS.escape(kode)}"]`;
+  let digulir = false;
+
+  transisi.pindah("/", { kode, flyer: kegiatan.value?.flyer }, () => {
+    if (!stylesheetSiap("/css/home.css")) return false;
+    const el = document.querySelector(kartu);
+    if (!el) return false; // daftar kegiatan belum tampil
+    if (!digulir) {
+      // Kartu di luar layar: gulir agar flyer mengecil ke posisi yang terlihat.
+      el.scrollIntoView({ block: "center" });
+      digulir = true;
+    }
+    return gambarSiap(`${kartu} .card-image img`);
+  });
+}
+
 const loading = computed(
   () => statusFetch.value === "idle" || statusFetch.value === "pending",
 );
@@ -91,7 +127,7 @@ function useGambar(link: () => string | undefined) {
   return reactive({ src, termuat, onLoad, onError });
 }
 
-const flyer = useGambar(() => kegiatan.value?.flyer);
+const flyer = useGambar(() => kegiatan.value?.flyer || flyerSementara.value);
 const vb = useGambar(() => kegiatan.value?.virtualBackground);
 
 /*
@@ -238,10 +274,10 @@ function warnaKegiatan(namaKegiatan: string) {
 
         <div class="nav-spacer"></div>
 
-        <NuxtLink to="/" class="nav-button nav-back">
+        <a href="/" class="nav-button nav-back" @click="kembali">
           ⬅️
           <span>Kembali</span>
-        </NuxtLink>
+        </a>
       </div>
     </aside>
 
@@ -270,8 +306,9 @@ function warnaKegiatan(namaKegiatan: string) {
               <div v-if="!flyer.termuat" class="skeleton-block skeleton-flyer"></div>
 
               <img
-                v-if="kegiatan"
+                v-if="kegiatan || flyerSementara"
                 id="info-flyer"
+                :style="{ viewTransitionName: NAMA_TRANSISI_FLYER }"
                 :class="{ 'img-loading': !flyer.termuat }"
                 :src="flyer.src"
                 alt="Flyer Kegiatan"
