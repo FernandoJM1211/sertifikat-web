@@ -18,6 +18,12 @@ import "~/assets/css/tema-salju.css";
   <html>, gaya di assets/css/tema-salju.css): pendar es di heading dan
   salju menumpuk di tepi atas kartu.
 
+  Langit di bagian atas halaman berganti mengikuti jam di perangkat
+  pengunjung: pagi (05–10), siang (10–15), sore (15–18), malam (18–05),
+  dengan pergantian memudar pelan. Waktu dicek ulang tiap menit.
+  Uji coba: ?waktu=pagi|siang|sore|malam, ?waktu=demo (keempatnya berputar
+  dalam 1 menit), ?waktu=normal (kembali mengikuti jam).
+
   Efek murni CSS di browser pengunjung: tidak menambah beban server,
   dan butiran salju tidak menghalangi klik ("tembus klik").
 */
@@ -38,6 +44,8 @@ const JUMLAH_BUTIR = {
 };
 const BATAS_LAYAR_KECIL = 768;
 const STORAGE_KEY = "efek_salju_dimatikan";
+const CEK_WAKTU_TIAP = 60_000; // ms
+const DEMO_TIAP_WAKTU = 15_000; // ms -> 4 waktu dalam 1 menit
 
 interface Butir {
   bentuk: "titik" | "kristal";
@@ -48,8 +56,10 @@ const aktif = ref(false);
 const nyala = ref(true);
 const jeda = ref(false);
 const butir = ref<Butir[]>([]);
+const waktu = ref<WaktuLangit>("siang");
 
 let berhentiPantau: (() => void) | null = null;
+let timerWaktu: ReturnType<typeof setInterval> | undefined;
 
 const acak = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -89,7 +99,35 @@ function toggle() {
 }
 
 function aturTema(salju: boolean) {
-  document.documentElement.classList.toggle("tema-salju", salju);
+  const html = document.documentElement;
+  html.classList.toggle("tema-salju", salju);
+  if (salju) html.dataset.waktu = waktu.value;
+  else delete html.dataset.waktu;
+}
+
+watch(waktu, (w) => {
+  if (aktif.value && nyala.value) document.documentElement.dataset.waktu = w;
+});
+
+function mulaiLangit() {
+  const uji = paramWaktu();
+
+  if (uji === "demo") {
+    let i = 0;
+    waktu.value = URUTAN_WAKTU[i]!;
+    timerWaktu = setInterval(() => {
+      i = (i + 1) % URUTAN_WAKTU.length;
+      waktu.value = URUTAN_WAKTU[i]!;
+    }, DEMO_TIAP_WAKTU);
+  } else if (uji) {
+    waktu.value = uji;
+  } else {
+    waktu.value = waktuSekarang();
+    timerWaktu = setInterval(
+      () => (waktu.value = waktuSekarang()),
+      CEK_WAKTU_TIAP,
+    );
+  }
 }
 
 watch(nyala, (v) => {
@@ -111,6 +149,7 @@ onMounted(() => {
 
   // Pilihan mati/nyala berlaku di semua halaman (juga saat mode uji coba).
   nyala.value = !efekDimatikan(STORAGE_KEY);
+  mulaiLangit();
   aturTema(nyala.value);
   berhentiPantau = pantauPilihanEfek(STORAGE_KEY, (v) => (nyala.value = v));
 
@@ -124,6 +163,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   aturTema(false);
+  clearInterval(timerWaktu);
   berhentiPantau?.();
   document.removeEventListener("visibilitychange", onVisibilityChange);
 });
@@ -131,6 +171,19 @@ onBeforeUnmount(() => {
 
 <template>
   <template v-if="aktif">
+    <!-- Langit: 4 lapisan, yang sesuai waktu tampil (memudar pelan). -->
+    <Teleport v-if="nyala" to="body">
+      <div class="langit-salju" aria-hidden="true">
+        <div
+          v-for="w in URUTAN_WAKTU"
+          :key="w"
+          class="langit-lapis"
+          :class="[`langit-${w}`, { tampil: w === waktu }]"
+        />
+        <div class="langit-bintang" />
+      </div>
+    </Teleport>
+
     <div v-if="nyala" class="salju" :class="{ jeda }" aria-hidden="true">
       <span
         v-for="(b, i) in butir"

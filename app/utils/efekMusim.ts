@@ -61,6 +61,51 @@ export function paramEfek(): string | null {
   }
 }
 
+export type WaktuLangit = "pagi" | "siang" | "sore" | "malam";
+export const URUTAN_WAKTU: WaktuLangit[] = ["pagi", "siang", "sore", "malam"];
+const KEY_UJI_WAKTU = "waktu_uji_coba";
+
+/**
+ * Waktu langit menurut jam di perangkat pengunjung:
+ * pagi 05–10, siang 10–15, sore 15–18, malam 18–05.
+ */
+export function waktuSekarang(): WaktuLangit {
+  const jam = new Date().getHours();
+  if (jam >= 5 && jam < 10) return "pagi";
+  if (jam >= 10 && jam < 15) return "siang";
+  if (jam >= 15 && jam < 18) return "sore";
+  return "malam";
+}
+
+/**
+ * Mode uji coba langit dari ?waktu= di URL:
+ * ?waktu=pagi|siang|sore|malam (paksa satu waktu),
+ * ?waktu=demo (berputar pagi→siang→sore→malam dalam 1 menit),
+ * ?waktu=normal (kembali mengikuti jam perangkat).
+ * Diingat selama tab browser masih terbuka.
+ */
+export function paramWaktu(): WaktuLangit | "demo" | null {
+  const sah = (v: string | null) =>
+    v === "demo" || URUTAN_WAKTU.includes(v as WaktuLangit)
+      ? (v as WaktuLangit | "demo")
+      : null;
+  const dariUrl = new URLSearchParams(window.location.search).get("waktu");
+
+  try {
+    if (dariUrl === "normal") {
+      sessionStorage.removeItem(KEY_UJI_WAKTU);
+      return null;
+    }
+    if (sah(dariUrl)) {
+      sessionStorage.setItem(KEY_UJI_WAKTU, dariUrl!);
+      return sah(dariUrl);
+    }
+    return sah(sessionStorage.getItem(KEY_UJI_WAKTU));
+  } catch {
+    return sah(dariUrl);
+  }
+}
+
 /**
  * Event yang dikirim saat pengunjung menekan tombol salju
  * (detail: true = salju dinyalakan, false = dimatikan).

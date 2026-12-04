@@ -10,13 +10,64 @@
   4. Latar langit biru berbintang di atas, memudar ke putih di bawah.
 */
 
-/* ---------- 4. Langit salju ---------- */
+/* ---------- 4. Langit salju (berganti pagi/siang/sore/malam) ---------- */
 
 /*
-  Biru langit di bagian atas, memudar menjadi putih kebiruan seperti latar
-  asli di bawahnya. Bintang hanya di area langit biru.
+  Lapisan langit dibuat oleh EfekSalju.client.vue:
+    <div class="langit-salju">
+      <div class="langit-lapis langit-pagi|siang|sore|malam [tampil]">
+      <div class="langit-bintang">
+  Hanya lapisan .tampil yang terlihat; pergantian memudar pelan.
+  Semua lapisan memudar ke putih kebiruan di bawah (seperti latar asli),
+  jadi kartu & teks di bawah selalu di atas latar terang.
+  Waktu aktif juga dipasang di <html data-waktu="..."> untuk penyesuaian teks.
 */
 html.tema-salju body {
+  background: #f8fbff;
+}
+
+html.tema-salju .page-header {
+  background: transparent;
+}
+
+.langit-salju {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 1100px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.langit-lapis,
+.langit-bintang {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 4s ease;
+}
+
+.langit-lapis.tampil {
+  opacity: 1;
+}
+
+/* Pagi: biru muda, semburat merah muda/jingga fajar di bawah langit */
+.langit-pagi {
+  background: linear-gradient(
+    180deg,
+    #6fa3e6 0px,
+    #9cc4f0 200px,
+    #f3c9c0 420px,
+    #fbe2cf 580px,
+    #fbf1ea 760px,
+    #f8fbff 1000px
+  );
+}
+
+/* Siang: biru cerah */
+.langit-siang {
   background: linear-gradient(
     180deg,
     #4f84d1 0px,
@@ -24,33 +75,62 @@ html.tema-salju body {
     #b4d0f3 440px,
     #e4effc 680px,
     #f5f9ff 900px,
-    #f8fbff 100%
+    #f8fbff 1100px
   );
-  background-color: #f8fbff;
-  background-repeat: no-repeat;
 }
 
-html.tema-salju .page-header {
-  background: transparent;
+/* Sore: ungu senja di atas, jingga keemasan di bawah langit */
+.langit-sore {
+  background: linear-gradient(
+    180deg,
+    #3d3f8f 0px,
+    #7457a6 190px,
+    #d9849a 380px,
+    #f5b48a 520px,
+    #fbe3cc 720px,
+    #f8fbff 1000px
+  );
 }
 
-/* Bintang diam (::before) dan bintang berkelip (::after) di langit atas. */
-html.tema-salju body::before,
-html.tema-salju body::after {
+/* Malam: biru tua pekat */
+.langit-malam {
+  background: linear-gradient(
+    180deg,
+    #0d1a40 0px,
+    #172c63 230px,
+    #2e4f8f 440px,
+    #7f9fd2 650px,
+    #dbe6f7 860px,
+    #f8fbff 1050px
+  );
+}
+
+/*
+  Bintang: lengkap saat malam, sedikit saat sore, tidak ada pagi/siang.
+  ::before = bintang diam, ::after = bintang berkelip.
+*/
+html[data-waktu="sore"] .langit-bintang {
+  opacity: 0.45;
+}
+
+html[data-waktu="malam"] .langit-bintang {
+  opacity: 1;
+}
+
+.langit-bintang::before,
+.langit-bintang::after {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
-  z-index: -1;
   width: 1px;
   height: 1px;
   border-radius: 50%;
-  pointer-events: none;
 }
 
-html.tema-salju body::before {
+.langit-bintang::before {
   box-shadow:
-1.0vw 339px 0 0px rgba(255, 255, 255, 0.50),
+    1.0vw 339px 0 0px rgba(255, 255, 255, 0.50),
     21.6vw 244px 0 0px rgba(255, 255, 255, 0.63),
     33.3vw 255px 0 0.5px rgba(255, 255, 255, 0.61),
     54.2vw 224px 0 0px rgba(255, 255, 255, 0.66),
@@ -107,9 +187,9 @@ html.tema-salju body::before {
     72.1vw 114px 0 0px rgba(255, 255, 255, 0.80);
 }
 
-html.tema-salju body::after {
+.langit-bintang::after {
   box-shadow:
-31.5vw 314px 0 1px rgba(255, 255, 255, 0.46),
+    31.5vw 314px 0 1px rgba(255, 255, 255, 0.46),
     63.0vw 264px 0 1px rgba(255, 255, 255, 0.54),
     20.6vw 173px 0 0.5px rgba(255, 255, 255, 0.68),
     49.7vw 141px 0 1px rgba(255, 255, 255, 0.73),
@@ -137,10 +217,16 @@ html.tema-salju body::after {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.tema-salju body::after {
-    animation: none;
-  }
+/* Malam: teks yang langsung berada di langit gelap dibuat terang. */
+html.tema-salju[data-waktu="malam"] .section-header h2 {
+  color: #ffffff;
+  text-shadow:
+    0 0 2px rgba(255, 236, 170, 0.9),
+    0 0 12px rgba(255, 200, 80, 0.6);
+}
+
+html.tema-salju[data-waktu="malam"] .section-header p {
+  color: #e6eeff;
 }
 
 /*
@@ -323,4 +409,22 @@ html.tema-salju .siaran-card:hover {
     inset 0 0 0 1px rgba(255, 255, 255, 0.7),
     0 0 0 3px rgba(147, 197, 253, 0.35),
     0 22px 48px rgba(59, 130, 246, 0.18);
+}
+
+/* Malam: kaca es dibuat lebih pekat agar kartu tidak tampak abu-abu. */
+html.tema-salju[data-waktu="malam"] :is(
+    .hero,
+    .kegiatan-card,
+    .skeleton-card,
+    .empty-state,
+    .search-card,
+    .result-card,
+    .flyer-card,
+    .info-side-card,
+    .desc-card,
+    .file-card,
+    .siaran-card,
+    .hotline-card
+  ) {
+  background: rgba(255, 255, 255, 0.93);
 }
