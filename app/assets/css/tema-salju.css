@@ -261,7 +261,9 @@ html.tema-salju .info-side-card,
 html.tema-salju .desc-card,
 html.tema-salju .file-card,
 html.tema-salju .siaran-card,
-html.tema-salju .hotline-card {
+html.tema-salju .hotline-card,
+html.tema-salju .header-logo,
+html.tema-salju .logo-container {
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -419,7 +421,9 @@ html.tema-salju[data-waktu="malam"] :is(
     .desc-card,
     .file-card,
     .siaran-card,
-    .hotline-card
+    .hotline-card,
+    .header-logo,
+    .logo-container
   ) {
   background: rgba(255, 255, 255, 0.93);
 }
