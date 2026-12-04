@@ -7,7 +7,8 @@
   - Saat di-hover (mouse) tombol melebar dan menampilkan tulisan;
     menutup lagi 0,5 detik setelah kursor pergi.
   - Saat diklik/disentuh, tulisan (yang sudah berganti) tampil sebentar
-    lalu menutup sendiri setelah 0,5 detik.
+    lalu menutup sendiri setelah 0,5 detik. Di HP/perangkat sentuh tulisan
+    tidak ditampilkan; cukup ikonnya yang berubah.
   - Saat nonaktif, ikon menjadi abu-abu pudar dan tulisan ikut abu-abu.
 
   Ukuran ditetapkan lengkap di sini karena halaman detail punya gaya umum
@@ -167,6 +168,16 @@ onBeforeUnmount(() => clearTimeout(timerTutup));
 .efek-toggle:focus-visible {
   outline: 2px solid #0d6efd;
   outline-offset: 2px;
+}
+
+/*
+  HP & perangkat sentuh: tombol tetap bulat (ikon saja), tulisan tidak
+  ditampilkan saat diklik/disentuh. Keterangan tetap ada lewat aria-label.
+*/
+@media (max-width: 768px), (hover: none) {
+  .efek-toggle .teks {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {

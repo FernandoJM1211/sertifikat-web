@@ -273,6 +273,16 @@
   }
 }
 
+/*
+  HP & perangkat sentuh: tombol tetap bulat (ikon saja), tulisan tidak
+  ditampilkan saat diklik/disentuh. Keterangan tetap ada lewat aria-label.
+*/
+@media (max-width: 768px), (hover: none) {
+  .teks {
+    display: none;
+  }
+}
+
 /* Pengunjung yang memilih "kurangi animasi": robot diam. */
 @media (prefers-reduced-motion: reduce) {
   .bot-kepala,
