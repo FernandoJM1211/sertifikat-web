@@ -67,17 +67,7 @@ body{
         40px
         36px;
 
-    background:
-
-        linear-gradient(
-
-            180deg,
-
-            #eef6ff 0%,
-
-            #f8fbff 100%
-
-        );
+    background: transparent; /* gradasi body menyambung, tanpa garis sambungan */
 
 }
 
@@ -438,9 +428,11 @@ body{
 
 .status-finished{
 
-    background:#F1F5F9;
+    background:#E2E8F0;
 
-    color:#64748B;
+    color:#475569;
+
+    box-shadow:inset 0 0 0 1px #CBD5E1;
 
 }
 
