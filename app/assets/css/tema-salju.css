@@ -143,8 +143,45 @@ html.tema-salju body::after {
   }
 }
 
+/*
+  Judul di langit biru: putih dengan pendar kuning hangat,
+  seperti tulisan lampu yang menyala di malam bersalju.
+*/
+html.tema-salju .header-title h1 {
+  color: #ffffff;
+  text-shadow:
+    0 0 2px rgba(255, 236, 170, 0.95),
+    0 0 10px rgba(255, 200, 80, 0.75),
+    0 0 22px rgba(255, 170, 40, 0.45),
+    0 1px 2px rgba(15, 40, 90, 0.35);
+}
+
+html.tema-salju .header-title p {
+  color: #fff8e6;
+  text-shadow:
+    0 0 8px rgba(255, 200, 80, 0.55),
+    0 1px 2px rgba(15, 40, 90, 0.35);
+}
+
+/* Kartu putih menjadi kaca es (sedikit tembus pandang + blur). */
+html.tema-salju .hero,
+html.tema-salju .kegiatan-card,
+html.tema-salju .skeleton-card,
+html.tema-salju .empty-state,
+html.tema-salju .search-card,
+html.tema-salju .result-card,
+html.tema-salju .flyer-card,
+html.tema-salju .info-side-card,
+html.tema-salju .desc-card,
+html.tema-salju .file-card,
+html.tema-salju .siaran-card,
+html.tema-salju .hotline-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 /* Teks abu-abu yang langsung berada di atas latar: dipertegas. */
-html.tema-salju .header-title p,
 html.tema-salju .section-header p,
 html.tema-salju .kegiatan-search-empty {
   color: #1c3355;
@@ -152,7 +189,6 @@ html.tema-salju .kegiatan-search-empty {
 
 /* ---------- 1. Pendar es di heading ---------- */
 
-html.tema-salju .header-title h1,
 html.tema-salju .hero h2,
 html.tema-salju .section-header h2,
 html.tema-salju .card-content h3,
