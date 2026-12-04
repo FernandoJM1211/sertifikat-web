@@ -176,13 +176,18 @@ onBeforeUnmount(() => {
 
 .butir.kristal {
   line-height: 1;
-  color: #8fb3e8;
+  /*
+    Putih dengan pinggiran biru: terlihat di langit biru (tema salju)
+    maupun di atas kartu putih.
+  */
+  color: #ffffff;
   /* ︎ di teks + properti ini: tampil sebagai simbol, bukan emoji berwarna */
   font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
   font-variant-emoji: text;
   text-shadow:
-    0 0 3px rgba(255, 255, 255, 0.9),
-    0 0 6px rgba(37, 99, 235, 0.35);
+    0 0 1px rgba(37, 99, 235, 0.9),
+    0 0 4px rgba(37, 99, 235, 0.55),
+    0 0 8px rgba(255, 255, 255, 0.6);
   animation-name: turun-putar;
 }
 
