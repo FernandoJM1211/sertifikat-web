@@ -17,7 +17,7 @@
 
   Selama musik berbunyi, badge kecil di kiri bawah (ikon equalizer)
   menampilkan judul lagu dan pembuatnya sebagai kredit: tulisan muncul saat
-  musik mulai, lalu menutup 1 detik kemudian. Hover/sentuh ikonnya untuk
+  musik mulai, lalu menutup 0,5 detik kemudian. Hover/sentuh ikonnya untuk
   menampilkan kredit lagi.
 
   Musik: "Snow is Coming" oleh geoffharvey (Pixabay Content License,
@@ -45,7 +45,7 @@ const berputar = ref(false);
 
 /* ---------- Badge kredit ---------- */
 
-const KREDIT_TUTUP_SETELAH = 1000; // ms, sama dengan tombol efek
+const KREDIT_TUTUP_SETELAH = 500; // ms, sama dengan tombol efek
 const kreditTerbuka = ref(false);
 let timerKredit: ReturnType<typeof setTimeout> | undefined;
 let hoverKredit = false;

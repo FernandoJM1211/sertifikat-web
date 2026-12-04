@@ -8,7 +8,7 @@
   - Diam  : sesekali bergoyang, berkedip, lampu antena berkedip merah.
   - Hover : tulisan "Klik aku!" muncul, robot bergoyang senang, mata
             berubah jadi mata senang (^ ^), lampu antena menyala hijau.
-  Tulisan menutup 1 detik setelah kursor pergi (sama seperti tombol efek).
+  Tulisan menutup 0,5 detik setelah kursor pergi (sama seperti tombol efek).
 
   Diklik: membuka DigiBot di tab baru. DigiBot tidak bisa ditampilkan di
   dalam portal (iframe) karena situsnya mengirim X-Frame-Options:
@@ -241,7 +241,7 @@
 
 /*
   Tulisan tersembunyi; melebar saat hover/fokus. Saat kursor pergi,
-  tulisan bertahan 1 detik (transition-delay) baru menutup.
+  tulisan bertahan 0,5 detik (transition-delay) baru menutup.
 */
 .teks {
   max-width: 0;
@@ -249,9 +249,9 @@
   overflow: hidden;
   opacity: 0;
   transition:
-    max-width 0.3s ease 1s,
-    padding 0.3s ease 1s,
-    opacity 0.2s ease 1s;
+    max-width 0.3s ease 0.5s,
+    padding 0.3s ease 0.5s,
+    opacity 0.2s ease 0.5s;
 }
 
 .tombol-digibot:hover .teks,
