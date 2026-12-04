@@ -7,32 +7,140 @@
      kartu-kartu kegiatan, dan kartu utama tiap tab di halaman detail
      (flyer, kotak sertifikat/presensi/siaran, kartu file).
   3. Pinggiran kartu biru es.
-  4. Latar langit mendung musim salju (biru keabuan, makin terang ke bawah).
+  4. Latar langit biru berbintang di atas, memudar ke putih di bawah.
 */
 
 /* ---------- 4. Langit salju ---------- */
 
+/*
+  Biru langit di bagian atas, memudar menjadi putih kebiruan seperti latar
+  asli di bawahnya. Bintang hanya di area langit biru.
+*/
 html.tema-salju body {
-  background:
-    /* cahaya putih lembut dari atas, seperti langit bersalju */
-    radial-gradient(
-      ellipse 90% 420px at 50% -60px,
-      rgba(255, 255, 255, 0.45),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      #86a5c8 0px,
-      #9db7d4 420px,
-      #bccfe4 1000px,
-      #d6e2ef 100%
-    );
-  background-color: #d6e2ef;
+  background: linear-gradient(
+    180deg,
+    #4f84d1 0px,
+    #77a5e3 220px,
+    #b4d0f3 440px,
+    #e4effc 680px,
+    #f5f9ff 900px,
+    #f8fbff 100%
+  );
+  background-color: #f8fbff;
   background-repeat: no-repeat;
 }
 
 html.tema-salju .page-header {
   background: transparent;
+}
+
+/* Bintang diam (::before) dan bintang berkelip (::after) di langit atas. */
+html.tema-salju body::before,
+html.tema-salju body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+html.tema-salju body::before {
+  box-shadow:
+1.0vw 339px 0 0px rgba(255, 255, 255, 0.50),
+    21.6vw 244px 0 0px rgba(255, 255, 255, 0.63),
+    33.3vw 255px 0 0.5px rgba(255, 255, 255, 0.61),
+    54.2vw 224px 0 0px rgba(255, 255, 255, 0.66),
+    81.0vw 52px 0 0px rgba(255, 255, 255, 0.88),
+    70.4vw 230px 0 0px rgba(255, 255, 255, 0.65),
+    68.0vw 131px 0 0.5px rgba(255, 255, 255, 0.78),
+    80.1vw 20px 0 0px rgba(255, 255, 255, 0.92),
+    91.5vw 225px 0 0px rgba(255, 255, 255, 0.65),
+    57.6vw 334px 0 0.5px rgba(255, 255, 255, 0.51),
+    37.5vw 82px 0 0.5px rgba(255, 255, 255, 0.84),
+    33.6vw 27px 0 0px rgba(255, 255, 255, 0.91),
+    43.0vw 69px 0 0.5px rgba(255, 255, 255, 0.86),
+    55.6vw 244px 0 0.5px rgba(255, 255, 255, 0.63),
+    6.7vw 62px 0 0px rgba(255, 255, 255, 0.87),
+    50.9vw 113px 0 0px rgba(255, 255, 255, 0.80),
+    90.1vw 7px 0 0px rgba(255, 255, 255, 0.94),
+    34.7vw 214px 0 0.5px rgba(255, 255, 255, 0.67),
+    51.5vw 31px 0 0px rgba(255, 255, 255, 0.91),
+    28.8vw 92px 0 0px rgba(255, 255, 255, 0.83),
+    33.6vw 157px 0 0px rgba(255, 255, 255, 0.74),
+    23.9vw 331px 0 0px rgba(255, 255, 255, 0.51),
+    85.6vw 201px 0 0px rgba(255, 255, 255, 0.69),
+    51.6vw 146px 0 0.5px rgba(255, 255, 255, 0.76),
+    93.1vw 104px 0 0.5px rgba(255, 255, 255, 0.81),
+    25.6vw 180px 0 0px rgba(255, 255, 255, 0.71),
+    33.4vw 102px 0 0.5px rgba(255, 255, 255, 0.82),
+    87.0vw 18px 0 0.5px rgba(255, 255, 255, 0.93),
+    8.6vw 108px 0 0px rgba(255, 255, 255, 0.81),
+    8.6vw 378px 0 0px rgba(255, 255, 255, 0.45),
+    63.0vw 25px 0 0px rgba(255, 255, 255, 0.92),
+    59.1vw 24px 0 0.5px rgba(255, 255, 255, 0.92),
+    87.7vw 323px 0 0.5px rgba(255, 255, 255, 0.52),
+    90.0vw 259px 0 0px rgba(255, 255, 255, 0.61),
+    2.0vw 54px 0 0px rgba(255, 255, 255, 0.88),
+    1.2vw 193px 0 0px rgba(255, 255, 255, 0.70),
+    73.6vw 140px 0 0.5px rgba(255, 255, 255, 0.77),
+    24.3vw 319px 0 0px rgba(255, 255, 255, 0.53),
+    37.6vw 325px 0 0px rgba(255, 255, 255, 0.52),
+    48.9vw 0px 0 0.5px rgba(255, 255, 255, 0.95),
+    63.4vw 339px 0 0px rgba(255, 255, 255, 0.50),
+    89.2vw 37px 0 0.5px rgba(255, 255, 255, 0.90),
+    56.4vw 221px 0 0px rgba(255, 255, 255, 0.66),
+    22.8vw 42px 0 0px rgba(255, 255, 255, 0.89),
+    6.1vw 263px 0 0.5px rgba(255, 255, 255, 0.60),
+    71.0vw 143px 0 0px rgba(255, 255, 255, 0.76),
+    11.8vw 338px 0 0px rgba(255, 255, 255, 0.51),
+    68.4vw 324px 0 0px rgba(255, 255, 255, 0.52),
+    87.5vw 308px 0 0.5px rgba(255, 255, 255, 0.54),
+    94.5vw 261px 0 0px rgba(255, 255, 255, 0.61),
+    25.3vw 243px 0 0.5px rgba(255, 255, 255, 0.63),
+    40.0vw 50px 0 0px rgba(255, 255, 255, 0.88),
+    87.9vw 168px 0 0px rgba(255, 255, 255, 0.73),
+    61.9vw 247px 0 0px rgba(255, 255, 255, 0.63),
+    72.1vw 114px 0 0px rgba(255, 255, 255, 0.80);
+}
+
+html.tema-salju body::after {
+  box-shadow:
+31.5vw 314px 0 1px rgba(255, 255, 255, 0.46),
+    63.0vw 264px 0 1px rgba(255, 255, 255, 0.54),
+    20.6vw 173px 0 0.5px rgba(255, 255, 255, 0.68),
+    49.7vw 141px 0 1px rgba(255, 255, 255, 0.73),
+    93.7vw 115px 0 0.5px rgba(255, 255, 255, 0.77),
+    44.8vw 26px 0 1px rgba(255, 255, 255, 0.91),
+    52.1vw 143px 0 1px rgba(255, 255, 255, 0.73),
+    75.2vw 77px 0 1px rgba(255, 255, 255, 0.83),
+    3.5vw 59px 0 1px rgba(255, 255, 255, 0.86),
+    20.9vw 203px 0 0.5px rgba(255, 255, 255, 0.63),
+    24.1vw 179px 0 0.5px rgba(255, 255, 255, 0.67),
+    8.4vw 223px 0 1px rgba(255, 255, 255, 0.60),
+    90.7vw 280px 0 1px rgba(255, 255, 255, 0.51),
+    95.0vw 2px 0 1px rgba(255, 255, 255, 0.95),
+    59.9vw 204px 0 1px rgba(255, 255, 255, 0.63),
+    4.6vw 20px 0 0.5px rgba(255, 255, 255, 0.92);
+  animation: salju-bintang-kelip 3s ease-in-out infinite alternate;
+}
+
+@keyframes salju-bintang-kelip {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tema-salju body::after {
+    animation: none;
+  }
 }
 
 /* Teks abu-abu yang langsung berada di atas latar: dipertegas. */
